@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="MedInsight">
+  <rect width="256" height="256" fill="#0b1f24"/>
+  <text x="28" y="150" fill="#f7f4ef" font-family="Georgia, serif" font-size="72" font-weight="600">Mi</text>
+  <rect x="28" y="170" width="120" height="8" fill="#0f6b6d"/>
+</svg>

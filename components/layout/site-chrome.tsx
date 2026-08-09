@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+
+const staticLinks = [
+  { href: "/news", label: "News" },
+  { href: "/category/healthcare", label: "Healthcare" },
+  { href: "/category/medical-research", label: "Research" },
+  { href: "/category/ai-healthcare", label: "AI & Health" },
+  { href: "/category/wellness", label: "Wellness" },
+  { href: "/category/business", label: "Business" },
+  { href: "/directory", label: "Directory" },
+  { href: "/newsletter", label: "Newsletter" },
+];
+
+export async function SiteHeader() {
+  let categories: { slug: string; name: string }[] = [];
+  try {
+    categories = await prisma.category.findMany({
+      where: { parentId: null },
+      orderBy: { sortOrder: "asc" },
+      take: 8,
+      select: { slug: true, name: true },
+    });
+  } catch {
+    categories = [];
+  }
+
+  const nav = categories.length
+    ? categories.slice(0, 7).map((c) => ({ href: `/category/${c.slug}`, label: c.name }))
+    : staticLinks;
+
+  return (
+    <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
+      <div className="container-site py-3 flex items-center justify-between gap-4">
+        <Link href="/" className="group">
+          <div className="font-[family-name:var(--font-display)] text-2xl md:text-3xl tracking-tight text-ink">
+            MedInsight
+          </div>
+          <div className="text-[0.65rem] uppercase tracking-[0.18em] text-muted group-hover:text-teal-deep transition-colors">
+            Healthcare & world affairs
+          </div>
+        </Link>
+        <div className="flex items-center gap-3 text-sm font-[family-name:var(--font-body)]">
+          <Link href="/search" className="text-muted hover:text-ink">
+            Search
+          </Link>
+          <Link
+            href="/newsletter"
+            className="hidden sm:inline-flex bg-teal text-paper px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-teal-deep transition-colors"
+          >
+            Subscribe
+          </Link>
+        </div>
+      </div>
+      <nav className="border-t border-line overflow-x-auto">
+        <ul className="container-site flex gap-5 py-2 text-[0.78rem] uppercase tracking-[0.12em] font-[family-name:var(--font-body)] whitespace-nowrap">
+          {nav.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} className="text-ink-soft hover:text-teal-deep">
+                {item.label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/about" className="text-muted hover:text-ink">
+              About
+            </Link>
+          </li>
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-16 border-t border-line bg-ink text-paper">
+      <div className="container-site py-12 grid gap-8 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <div className="font-[family-name:var(--font-display)] text-3xl">MedInsight</div>
+          <p className="mt-3 max-w-md text-sm text-paper/75 leading-relaxed">
+            An international digital publication focused on healthcare, medical research, policy,
+            and related news—built for clarity, attribution, and editorial accountability.
+          </p>
+        </div>
+        <div>
+          <div className="eyebrow text-paper/60">Sections</div>
+          <ul className="mt-3 space-y-2 text-sm text-paper/85">
+            <li><Link href="/news">News</Link></li>
+            <li><Link href="/category/healthcare">Healthcare</Link></li>
+            <li><Link href="/category/medical-research">Research</Link></li>
+            <li><Link href="/directory">Directory</Link></li>
+          </ul>
+        </div>
+        <div>
+          <div className="eyebrow text-paper/60">Trust</div>
+          <ul className="mt-3 space-y-2 text-sm text-paper/85">
+            <li><Link href="/editorial-policy">Editorial Policy</Link></li>
+            <li><Link href="/ai-usage-policy">AI Usage Policy</Link></li>
+            <li><Link href="/corrections-policy">Corrections</Link></li>
+            <li><Link href="/medical-disclaimer">Medical Disclaimer</Link></li>
+            <li><Link href="/privacy">Privacy</Link></li>
+            <li><Link href="/terms">Terms</Link></li>
+            <li><Link href="/cookies">Cookies</Link></li>
+            <li><Link href="/contact">Contact</Link></li>
+            <li><Link href="/advertise">Advertise</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-paper/15">
+        <div className="container-site py-4 text-xs text-paper/55 flex flex-wrap gap-3 justify-between">
+          <span>© {new Date().getFullYear()} MedInsight. medinsight.news</span>
+          <span>News and education — not medical advice.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

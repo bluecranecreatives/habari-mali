@@ -1,0 +1,462 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enums stored as strings for SQLite; PostgreSQL production can migrate to native enums.
+// EditorialStatus: DRAFT | AI_REVIEW | FACT_CHECK | EDITOR_REVIEW | APPROVED | PUBLISHED | SCHEDULED | REJECTED | CORRECTED
+// ContentType: NEWS | EDUCATIONAL | OPINION | INTERVIEW | EXPLAINER | VIDEO | PODCAST | RESEARCH | SPONSORED
+// FactCheckStatus: NOT_REQUIRED | PENDING | IN_PROGRESS | VERIFIED | DISPUTED | FAILED
+// ClaimRisk: NONE | LOW | MEDIUM | HIGH | CRITICAL
+
+model User {
+  id               String            @id @default(uuid())
+  email            String            @unique
+  passwordHash     String
+  name             String
+  image            String?
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  roles            UserRole[]
+  author           Author?
+  auditLogs        AuditLog[]
+  editorialReviews EditorialReview[] @relation("Reviewer")
+  socialApprovals  SocialPost[]      @relation("SocialApprover")
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Author {
+  id               String    @id @default(uuid())
+  userId           String?   @unique
+  user             User?     @relation(fields: [userId], references: [id])
+  name             String
+  slug             String    @unique
+  bio              String?
+  credentials      String?
+  avatarUrl        String?
+  twitterUrl       String?
+  linkedinUrl      String?
+  isMedical        Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  articles         Article[] @relation("ArticleAuthor")
+  reviewedArticles Article[] @relation("MedicalReviewer")
+}
+
+model Category {
+  id                   String     @id @default(uuid())
+  name                 String
+  slug                 String     @unique
+  description          String?
+  parentId             String?
+  parent               Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children             Category[] @relation("CategoryTree")
+  requireHumanApproval Boolean    @default(true)
+  allowAutoPublish     Boolean    @default(false)
+  isHealthcare         Boolean    @default(true)
+  sortOrder            Int        @default(0)
+  articles             Article[]  @relation("ArticleCategory")
+  subArticles          Article[]  @relation("ArticleSubcategory")
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+}
+
+model Tag {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  articles  ArticleTag[]
+  createdAt DateTime     @default(now())
+}
+
+model Article {
+  id                        String             @id @default(uuid())
+  title                     String
+  slug                      String             @unique
+  subtitle                  String?
+  body                      String
+  excerpt                   String?
+  featuredImageUrl          String?
+  featuredImageAlt          String?
+  authorId                  String
+  author                    Author             @relation("ArticleAuthor", fields: [authorId], references: [id])
+  categoryId                String
+  category                  Category           @relation("ArticleCategory", fields: [categoryId], references: [id])
+  subcategoryId             String?
+  subcategory               Category?          @relation("ArticleSubcategory", fields: [subcategoryId], references: [id])
+  editorialStatus           String             @default("DRAFT")
+  contentType               String             @default("NEWS")
+  publishedAt               DateTime?
+  updatedAt                 DateTime           @updatedAt
+  createdAt                 DateTime           @default(now())
+  scheduledAt               DateTime?
+  readingTimeMinutes        Int                @default(3)
+  sourceName                String?
+  originalSourceUrl         String?
+  isSyndicated              Boolean            @default(false)
+  isSponsored               Boolean            @default(false)
+  aiAssisted                Boolean            @default(false)
+  medicalDisclaimerRequired Boolean            @default(true)
+  medicalReviewerId         String?
+  medicalReviewer           Author?            @relation("MedicalReviewer", fields: [medicalReviewerId], references: [id])
+  lastReviewedAt            DateTime?
+  factCheckStatus           String             @default("NOT_REQUIRED")
+  claimRisk                 String             @default("NONE")
+  seoTitle                  String?
+  seoDescription            String?
+  ogImageUrl                String?
+  canonicalUrl              String?
+  correctionsNote           String?
+  editorialNotes            String?
+  searchText                String             @default("")
+  tags                      ArticleTag[]
+  versions                  ArticleVersion[]
+  citations                 Citation[]
+  reviews                   EditorialReview[]
+  aiGenerations             AiGeneration[]
+  relatedFrom               ArticleRelation[]  @relation("RelatedFrom")
+  relatedTo                 ArticleRelation[]  @relation("RelatedTo")
+  socialPosts               SocialPost[]
+  storyClusterId            String?
+  storyCluster              StoryCluster?      @relation(fields: [storyClusterId], references: [id])
+  sourceArticleId           String?
+  sourceArticle             SourceArticle?     @relation(fields: [sourceArticleId], references: [id])
+
+  @@index([editorialStatus, publishedAt])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([publishedAt])
+}
+
+model ArticleRelation {
+  fromId String
+  toId   String
+  from   Article @relation("RelatedFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to     Article @relation("RelatedTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toId])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+}
+
+model ArticleVersion {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  note      String?
+  createdAt DateTime @default(now())
+  createdBy String?
+}
+
+model Citation {
+  id        String   @id @default(uuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  label     String
+  url       String?
+  note      String?
+  sortOrder Int      @default(0)
+}
+
+model Source {
+  id          String          @id @default(uuid())
+  name        String
+  slug        String          @unique
+  websiteUrl  String?
+  apiProvider String?
+  credibility Int             @default(50)
+  isApproved  Boolean         @default(true)
+  robotsOk    Boolean         @default(true)
+  notes       String?
+  articles    SourceArticle[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model SourceArticle {
+  id             String        @id @default(uuid())
+  sourceId       String
+  source         Source        @relation(fields: [sourceId], references: [id])
+  externalId     String?
+  url            String
+  urlHash        String        @unique
+  title          String
+  description    String?
+  imageUrl       String?
+  publishedAt    DateTime?
+  rawPayload     String?
+  storyClusterId String?
+  storyCluster   StoryCluster? @relation(fields: [storyClusterId], references: [id])
+  articles       Article[]
+  createdAt      DateTime      @default(now())
+
+  @@index([storyClusterId])
+}
+
+model StoryCluster {
+  id             String          @id @default(uuid())
+  title          String
+  fingerprint    String          @unique
+  summary        String?
+  sourceArticles SourceArticle[]
+  articles       Article[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model MediaAsset {
+  id           String   @id @default(uuid())
+  filename     String
+  url          String
+  mimeType     String
+  sizeBytes    Int
+  altText      String?
+  uploadedById String?
+  createdAt    DateTime @default(now())
+}
+
+model EditorialReview {
+  id         String   @id @default(uuid())
+  articleId  String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  reviewerId String?
+  reviewer   User?    @relation("Reviewer", fields: [reviewerId], references: [id])
+  stage      String
+  decision   String
+  comments   String?
+  createdAt  DateTime @default(now())
+}
+
+model AiGeneration {
+  id        String   @id @default(uuid())
+  articleId String?
+  article   Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  action    String
+  provider  String
+  model     String?
+  inputHash String?
+  output    String?
+  success   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  logs      AiLog[]
+}
+
+model AiLog {
+  id           String        @id @default(uuid())
+  generationId String?
+  generation   AiGeneration? @relation(fields: [generationId], references: [id], onDelete: SetNull)
+  level        String        @default("info")
+  message      String
+  meta         String?
+  createdAt    DateTime      @default(now())
+}
+
+model Newsletter {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  frequency   String   @default("daily")
+  topicSlugs  String   @default("[]")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  topics           String   @default("[]")
+  isConfirmed      Boolean  @default(true)
+  unsubscribeToken String   @unique @default(uuid())
+  createdAt        DateTime @default(now())
+}
+
+model NewsletterDraft {
+  id        String   @id @default(uuid())
+  subject   String
+  bodyHtml  String
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+}
+
+model Advertisement {
+  id          String              @id @default(uuid())
+  name        String
+  placement   String
+  imageUrl    String?
+  targetUrl   String?
+  htmlSnippet String?
+  isActive    Boolean             @default(true)
+  startAt     DateTime?
+  endAt       DateTime?
+  campaignId  String?
+  campaign    AdvertiserCampaign? @relation(fields: [campaignId], references: [id])
+  createdAt   DateTime            @default(now())
+}
+
+model AdvertiserCampaign {
+  id         String             @id @default(uuid())
+  name       String
+  advertiser String
+  budgetNote String?
+  isActive   Boolean            @default(true)
+  ads        Advertisement[]
+  sponsored  SponsoredContent[]
+  createdAt  DateTime           @default(now())
+}
+
+model SponsoredContent {
+  id          String              @id @default(uuid())
+  title       String
+  articleSlug String?
+  label       String              @default("Sponsored")
+  campaignId  String?
+  campaign    AdvertiserCampaign? @relation(fields: [campaignId], references: [id])
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(uuid())
+  type      String
+  path      String?
+  articleId String?
+  referrer  String?
+  country   String?
+  userAgent String?
+  sessionId String?
+  meta      String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([articleId])
+  @@index([path])
+}
+
+model SocialPost {
+  id           String    @id @default(uuid())
+  articleId    String?
+  article      Article?  @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  platform     String
+  content      String
+  status       String    @default("DRAFT")
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  approverId   String?
+  approver     User?     @relation("SocialApprover", fields: [approverId], references: [id])
+  errorMessage String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ScheduledJob {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  cronExpr   String?
+  isEnabled  Boolean   @default(true)
+  lastRunAt  DateTime?
+  lastStatus String?
+  configJson String    @default("{}")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String?
+  entityId  String?
+  meta      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model DirectoryListing {
+  id               String                  @id @default(uuid())
+  name             String
+  slug             String                  @unique
+  type             String
+  description      String?
+  websiteUrl       String?
+  email            String?
+  phone            String?
+  address          String?
+  city             String?
+  country          String?
+  region           String?
+  latitude         Float?
+  longitude        Float?
+  servicesJson     String                  @default("[]")
+  openingHoursJson String                  @default("{}")
+  isVerified       Boolean                 @default(false)
+  isFeatured       Boolean                 @default(false)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  verifications    DirectoryVerification[]
+}
+
+model DirectoryVerification {
+  id         String           @id @default(uuid())
+  listingId  String
+  listing    DirectoryListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  method     String
+  note       String?
+  verifiedAt DateTime         @default(now())
+  verifiedBy String?
+}
