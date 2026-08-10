@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { searchContent } from "@/lib/search";
+import { clientIp, rateLimit } from "@/lib/security/rate-limit";
 
 export async function GET(req: Request) {
+  const ip = clientIp(req);
+  const limited = rateLimit(`search:${ip}`, { limit: 60, windowMs: 60_000 });
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") || "";
   const results = await searchContent({

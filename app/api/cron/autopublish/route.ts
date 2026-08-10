@@ -1,14 +1,9 @@
 import { NextResponse } from "next/server";
 import { runAutopublish } from "@/lib/social/jobs";
-
-function authorized(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  return req.headers.get("authorization") === `Bearer ${secret}`;
-}
+import { authorizeCron } from "@/lib/security/cron-auth";
 
 export async function POST(req: Request) {
-  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!authorizeCron(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const result = await runAutopublish();
   return NextResponse.json({ ok: true, result });
 }

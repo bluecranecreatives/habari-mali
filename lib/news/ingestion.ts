@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { fingerprintTitle, hashUrl, createDraftFromSource } from "@/lib/editorial/workflow";
 import { getAIService } from "@/lib/ai";
 import { getNewsApiConfig } from "@/lib/news/config";
+import { isHealthRelevantItem } from "@/lib/news/geo-tag";
 import { resolveNewsProvider } from "@/lib/news/providers";
 import type { NewsProvider, RawNewsItem } from "@/lib/news/types";
 
@@ -18,7 +19,14 @@ export async function runIngestionPipeline() {
   }
 
   const resolved = resolveNewsProvider(config);
-  const items = await resolved.provider.fetchHealthNews(config.query);
+  const fetched = await resolved.provider.fetchHealthNews(config.query);
+  const items = fetched.filter((item) =>
+    isHealthRelevantItem({
+      title: item.title,
+      description: item.description,
+      url: item.url,
+    }),
+  );
   const ai = await getAIService();
   let imported = 0;
   let drafts = 0;

@@ -54,3 +54,12 @@ export async function getEmailProvider(): Promise<EmailProvider> {
   if (key) return new ResendProvider(key, from);
   return new StubEmailProvider();
 }
+
+/** True when outbound mail will actually leave the box (not stub). */
+export async function isEmailConfigured(): Promise<boolean> {
+  const fromDb =
+    (await getEnabledByDriver("email", "resend")) ||
+    (await getPrimaryIntegration("email"));
+  if (fromDb?.driver === "resend" && fromDb.secrets.apiKey) return true;
+  return Boolean(process.env.RESEND_API_KEY);
+}

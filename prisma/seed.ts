@@ -38,12 +38,19 @@ async function main() {
     }
   }
 
-  const passwordHash = await bcrypt.hash("admin123!", 10);
+  const password = process.env.ADMIN_PASSWORD || "admin123!";
+  if (process.env.NODE_ENV === "production" && password === "admin123!") {
+    throw new Error(
+      "Refusing to seed production with default ADMIN_PASSWORD. Set ADMIN_PASSWORD to a strong value.",
+    );
+  }
+  const passwordHash = await bcrypt.hash(password, 10);
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@medinsight.news";
   const admin = await prisma.user.upsert({
-    where: { email: "admin@medinsight.news" },
-    update: {},
+    where: { email: adminEmail },
+    update: process.env.ADMIN_PASSWORD ? { passwordHash } : {},
     create: {
-      email: "admin@medinsight.news",
+      email: adminEmail,
       name: "MedInsight Admin",
       passwordHash,
     },

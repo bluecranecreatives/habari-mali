@@ -3,11 +3,12 @@ generator client {
 }
 
 datasource db {
+  // Local default: sqlite. For production / Vercel: run `npm run db:use-postgres` then set DATABASE_URL.
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-// Enums stored as strings for SQLite; PostgreSQL production can migrate to native enums.
+// Status fields stored as strings for flexibility across sqlite (local) and postgres (production).
 // EditorialStatus: DRAFT | AI_REVIEW | FACT_CHECK | EDITOR_REVIEW | APPROVED | PUBLISHED | SCHEDULED | REJECTED | CORRECTED
 // ContentType: NEWS | EDUCATIONAL | OPINION | INTERVIEW | EXPLAINER | VIDEO | PODCAST | RESEARCH | SPONSORED
 // FactCheckStatus: NOT_REQUIRED | PENDING | IN_PROGRESS | VERIFIED | DISPUTED | FAILED
@@ -107,6 +108,20 @@ model Tag {
   createdAt DateTime     @default(now())
 }
 
+model Series {
+  id             String    @id @default(uuid())
+  slug           String    @unique
+  title          String
+  description    String?
+  coverImageUrl  String?
+  isFiction      Boolean   @default(true)
+  /// ONGOING | COMPLETE
+  status         String    @default("ONGOING")
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  articles       Article[]
+}
+
 model Article {
   id                        String             @id @default(uuid())
   title                     String
@@ -144,6 +159,15 @@ model Article {
   isSyndicated              Boolean            @default(false)
   isSponsored               Boolean            @default(false)
   aiAssisted                Boolean            @default(false)
+  /// Serialized fiction — never presented as news or medical advice
+  isFiction                 Boolean            @default(false)
+  /// When set, non-members only see teaser until this time (early-access perk)
+  memberEarlyUntil          DateTime?
+  seriesId                  String?
+  series                    Series?            @relation(fields: [seriesId], references: [id])
+  episodeNumber             Int?
+  /// Hook shown at end of episode to pull readers into the next one
+  cliffhanger               String?
   medicalDisclaimerRequired Boolean            @default(true)
   medicalReviewerId         String?
   medicalReviewer           Author?            @relation("MedicalReviewer", fields: [medicalReviewerId], references: [id])
@@ -175,6 +199,8 @@ model Article {
   @@index([authorId])
   @@index([publishedAt])
   @@index([audienceScope, publishedAt])
+  @@index([isFiction, publishedAt])
+  @@index([seriesId, episodeNumber])
 }
 
 model ArticleRelation {
@@ -324,7 +350,7 @@ model NewsletterSubscriber {
   id               String   @id @default(uuid())
   email            String   @unique
   topics           String   @default("[]")
-  isConfirmed      Boolean  @default(true)
+  isConfirmed      Boolean  @default(false)
   unsubscribeToken String   @unique @default(uuid())
   createdAt        DateTime @default(now())
 }
@@ -483,6 +509,27 @@ model Setting {
   key       String   @unique
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// Soft paid membership (MedInsight Plus) — news stays free; small perks for supporters.
+model Membership {
+  id                   String    @id @default(uuid())
+  email                String    @unique
+  userId               String?
+  /// plus
+  tier                 String    @default("plus")
+  /// active | canceled | past_due | incomplete | trialing
+  status               String    @default("incomplete")
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([status])
+  @@index([stripeCustomerId])
+  @@index([stripeSubscriptionId])
 }
 
 /// External API / provider credentials — add, edit, disable, or delete without code changes.

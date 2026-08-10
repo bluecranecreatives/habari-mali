@@ -11,8 +11,15 @@ export default function EditorialPolicyPage() {
         Corrections are documented publicly when material errors occur.
       </p>
       <p>
-        AI may assist with drafts, summaries, SEO, and social copy. AI does not automatically
-        publish high-risk medical claims. Editors remain accountable for published work.
+        Syndicated coverage is published as original MedInsight briefings with attribution and a
+        link to the original publisher—not as full republications of third-party articles. We
+        rephrase source reporting to avoid plagiarism and to stay within common-law fair dealing /
+        fair use norms for news reporting.
+      </p>
+      <p>
+        AI may assist with drafts, summaries, SEO, and social copy. High-risk medical claims still
+        require human (and where applicable medical) review. Editors remain accountable for
+        published work.
       </p>
     </LegalPage>
   );

@@ -9,6 +9,7 @@ export class LocalSocialConnector implements SocialConnector {
   readonly configured = false;
 
   supports(_platform: string): boolean {
+    void _platform;
     return true;
   }
 

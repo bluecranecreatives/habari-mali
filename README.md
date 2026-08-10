@@ -5,9 +5,9 @@ International healthcare-first digital news and information platform (`medinsigh
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript + Tailwind CSS
-- PostgreSQL-ready Prisma schema (SQLite for local development)
+- Prisma (SQLite local → PostgreSQL production)
 - NextAuth credentials + RBAC
-- Provider abstractions: AI, News, Email, Ads, Storage, Social — managed via **Admin → Integrations** (add / edit / disable / delete)
+- Provider abstractions: AI, News, Email, Ads, Storage, Social, Billing — **Admin → Integrations**
 
 ## Quick start
 
@@ -21,15 +21,25 @@ npm run dev
 
 - Site: http://localhost:3000
 - CMS: http://localhost:3000/admin  
-- Admin: `admin@medinsight.news` / `admin123!`
+- Admin (local default): `admin@medinsight.news` / `admin123!` — set `ADMIN_PASSWORD` before production seed
+
+## Launch helpers
+
+```bash
+npm run secrets:generate    # strong NEXTAUTH_SECRET / CRON_SECRET / INTEGRATION_SECRETS_KEY
+npm run launch:check        # soft-launch readiness (no secrets printed)
+npm run db:use-postgres     # flip schema for Neon/Supabase/RDS before deploy
+```
+
+See [`docs/architecture/10-deployment-architecture.md`](docs/architecture/10-deployment-architecture.md). **Domain DNS and Stripe** are yours; the app blocks free Plus stubs in production until Stripe is wired.
 
 ## Architecture docs
 
-See [`docs/architecture/`](docs/architecture/) for system, database, API, AI, editorial, monetization, SEO, security, and deployment architecture.
+See [`docs/architecture/`](docs/architecture/).
 
 ## Cron jobs
 
-Authorize with `Authorization: Bearer $CRON_SECRET`:
+Authorize with `Authorization: Bearer $CRON_SECRET` (also `?secret=` / `x-cron-secret`). Scheduled in `vercel.json`:
 
 - `POST /api/cron/ingest`
 - `POST /api/cron/autopublish`
@@ -38,12 +48,12 @@ Authorize with `Authorization: Bearer $CRON_SECRET`:
 
 ## Content Studio
 
-Admin → **Content Studio**: brief an AI (OpenAI / Anthropic / Gemini / stub), preview Facebook / Instagram / X / LinkedIn / WhatsApp / Telegram, attach open-source or AI images, confirm, then post via Ayrshare (or CMS-only). Manage keys under **Integrations**.
+Admin → **Content Studio**: brief an AI, preview social posts, confirm, publish via Ayrshare (or CMS-only). Keys under **Integrations**.
 
 ## Environment
 
-Missing external keys degrade to stubs (never fake live NewsAPI/OpenAI traffic). Required production vars are listed in `.env.example`.
+Missing external keys degrade to stubs. Billing stub is **off** in production. Vars: `.env.example`.
 
 ## Editorial safety
 
-Healthcare categories default to human approval. High-risk medication/treatment/diagnosis/emergency language forces editor review. AI does not republish full copyrighted articles—ingestion stores metadata and generates original attributed briefs.
+Healthcare categories default to human approval. High-risk clinical language forces editor review. Ingestion stores metadata and generates original attributed briefs — not full republished articles.

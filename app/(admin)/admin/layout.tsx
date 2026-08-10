@@ -10,6 +10,8 @@ const nav = [
   { href: "/admin/media", label: "Media" },
   { href: "/admin/social", label: "Social" },
   { href: "/admin/studio", label: "Content Studio" },
+  { href: "/admin/fiction", label: "AI Fiction" },
+  { href: "/admin/members", label: "Plus members" },
   { href: "/admin/newsletters", label: "Newsletters" },
   { href: "/admin/ads", label: "Ads" },
   { href: "/admin/ads/earnings", label: "Ad earnings" },
@@ -21,7 +23,7 @@ const nav = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  const isLogin = !session; // login page still uses this layout via route group carefully
+  const isLogin = !session;
 
   return (
     <div className="min-h-screen bg-[#f3efe8] text-ink font-[family-name:var(--font-body)]">

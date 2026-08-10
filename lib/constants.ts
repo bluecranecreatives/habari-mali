@@ -22,6 +22,7 @@ export const ContentType = {
   PODCAST: "PODCAST",
   RESEARCH: "RESEARCH",
   SPONSORED: "SPONSORED",
+  FICTION: "FICTION",
 } as const;
 
 export type ContentType = (typeof ContentType)[keyof typeof ContentType];

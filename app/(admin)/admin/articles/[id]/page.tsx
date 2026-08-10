@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import sanitizeHtml from "sanitize-html";
 import { requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import {
@@ -29,6 +30,16 @@ export default async function AdminArticleDetailPage({ params }: Props) {
     },
   });
   if (!article) notFound();
+
+  const safeBody = sanitizeHtml(article.body, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h2", "h3"]),
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      a: ["href", "name", "target", "rel", "class"],
+      img: ["src", "alt", "title"],
+      "*": ["class"],
+    },
+  });
 
   return (
     <div className="space-y-8 max-w-4xl">
@@ -137,7 +148,7 @@ export default async function AdminArticleDetailPage({ params }: Props) {
       </form>
 
       <div className="border border-line bg-paper p-5 prose-article text-base"
-        dangerouslySetInnerHTML={{ __html: article.body }}
+        dangerouslySetInnerHTML={{ __html: safeBody }}
       />
 
       <section>

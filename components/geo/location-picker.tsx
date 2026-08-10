@@ -14,12 +14,13 @@ export function LocationPicker({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [detecting, setDetecting] = useState(false);
 
   async function setLoc(payload: Record<string, unknown>) {
     await fetch("/api/location", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ mode: "manual", ...payload }),
     });
     startTransition(() => {
       setOpen(false);
@@ -27,7 +28,57 @@ export function LocationPicker({
     });
   }
 
+  async function detectMyLocation() {
+    setDetecting(true);
+    try {
+      // Clear session guard so AutoLocate-equivalent can run again after manual request
+      try {
+        sessionStorage.removeItem("mi_autolocate_tried");
+      } catch {
+        /* ignore */
+      }
+
+      const fromGps = await new Promise<boolean>((resolve) => {
+        if (!navigator.geolocation) {
+          resolve(false);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const res = await fetch("/api/location", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  mode: "auto",
+                  lat: pos.coords.latitude,
+                  lon: pos.coords.longitude,
+                }),
+              });
+              resolve(res.ok);
+            } catch {
+              resolve(false);
+            }
+          },
+          () => resolve(false),
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60_000 },
+        );
+      });
+
+      if (!fromGps) {
+        await fetch("/api/location");
+      }
+      startTransition(() => {
+        setOpen(false);
+        router.refresh();
+      });
+    } finally {
+      setDetecting(false);
+    }
+  }
+
   const countries = Object.entries(COUNTRY_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
+  const busy = pending || detecting;
 
   return (
     <div className="relative">
@@ -40,7 +91,7 @@ export function LocationPicker({
             : "border border-line px-2 py-1 text-xs uppercase tracking-wider hover:border-teal"
         }
       >
-        {pending ? "Updating…" : currentLabel}
+        {busy ? "Updating…" : currentLabel}
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-2 z-50 w-[min(92vw,22rem)] border border-line bg-paper shadow-lg p-3 text-left">
@@ -48,14 +99,23 @@ export function LocationPicker({
             Your news location
           </div>
           <p className="text-xs text-muted mb-3">
-            We show international coverage plus stories targeted to your country or region.
+            Local stories for your country are mixed with international coverage automatically. Change
+            only if you want a different edition.
           </p>
+          <button
+            type="button"
+            className="w-full text-left text-sm border border-teal bg-teal/10 px-2 py-1.5 mb-2 hover:bg-teal/20"
+            onClick={() => void detectMyLocation()}
+            disabled={busy}
+          >
+            {detecting ? "Detecting…" : "Use my location"}
+          </button>
           <button
             type="button"
             className="w-full text-left text-sm border border-line px-2 py-1.5 mb-2 hover:border-teal"
             onClick={() => setLoc({ international: true })}
           >
-            International (worldwide)
+            International only
           </button>
           <label className="block text-xs text-muted mb-1">Country</label>
           <select

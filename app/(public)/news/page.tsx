@@ -34,8 +34,8 @@ export default async function NewsPage({ searchParams }: Props) {
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-5xl">Latest news</h1>
           <p className="mt-3 text-muted max-w-2xl">
-            International healthcare coverage with local and regional stories when they matter to
-            you.
+            For you mixes local stories for your detected location with international healthcare
+            coverage. Switch tabs or change location anytime.
           </p>
         </div>
         <LocationPicker currentLabel={loc.label} />
@@ -45,7 +45,11 @@ export default async function NewsPage({ searchParams }: Props) {
         {[
           { id: "all", label: "For you", href: "/news" },
           { id: "international", label: "International", href: "/news?scope=international" },
-          { id: "local", label: `Local · ${loc.label}`, href: "/news?scope=local" },
+          {
+            id: "local",
+            label: loc.country ? `Local · ${loc.label}` : "Local",
+            href: "/news?scope=local",
+          },
         ].map((t) => (
           <Link
             key={t.id}

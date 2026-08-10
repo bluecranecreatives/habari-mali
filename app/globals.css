@@ -111,3 +111,29 @@ a {
 .animate-rise-delay {
   animation: rise 0.7s ease-out 0.12s both;
 }
+
+.fiction-banner {
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.fiction-hook {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--ink);
+  border-left: 3px solid var(--teal);
+  padding-left: 1rem;
+  margin-bottom: 1.5rem !important;
+}
+
+.cliffhanger {
+  margin-top: 2rem;
+  padding: 1.1rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 12%, transparent), var(--paper-deep));
+  font-style: italic;
+  font-size: 1.05rem;
+}

@@ -1,13 +1,16 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+/**
+ * Login without next-auth/react SessionProvider — avoids CLIENT_FETCH_ERROR
+ * from background /api/auth/session polls on public/admin pages.
+ */
 export default function AdminLoginPage() {
   const sp = useSearchParams();
-  const [email, setEmail] = useState("admin@medinsight.news");
-  const [password, setPassword] = useState("admin123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,18 +18,50 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-      callbackUrl: sp.get("callbackUrl") || "/admin",
-    });
-    setLoading(false);
-    if (res?.error) {
+    try {
+      const csrfRes = await fetch("/api/auth/csrf");
+      if (!csrfRes.ok) throw new Error("csrf");
+      const { csrfToken } = (await csrfRes.json()) as { csrfToken?: string };
+      if (!csrfToken) throw new Error("csrf");
+
+      const body = new URLSearchParams({
+        csrfToken,
+        email,
+        password,
+        callbackUrl: sp.get("callbackUrl") || "/admin",
+        json: "true",
+      });
+
+      const res = await fetch("/api/auth/callback/credentials", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+        redirect: "manual",
+      });
+
+      // NextAuth returns 200 with URL, or redirect
+      if (res.status === 200) {
+        const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+        if (data.error) {
+          setError("Invalid credentials");
+          setLoading(false);
+          return;
+        }
+        window.location.href = data.url || sp.get("callbackUrl") || "/admin";
+        return;
+      }
+
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("Location") || "/admin";
+        window.location.href = loc;
+        return;
+      }
+
       setError("Invalid credentials");
-      return;
+    } catch {
+      setError("Sign-in failed — is the server running?");
     }
-    window.location.href = res?.url || "/admin";
+    setLoading(false);
   }
 
   return (

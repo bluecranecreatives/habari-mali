@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { AutoLocate } from "@/components/geo/auto-locate";
 import { LocationPicker } from "@/components/geo/location-picker";
-import { getReaderLocation } from "@/lib/geo/location";
+import { getReaderLocation, needsAutoLocate } from "@/lib/geo/location";
+import { getReaderMembership } from "@/lib/billing/membership";
 
 const staticLinks = [
   { href: "/news", label: "News" },
@@ -16,7 +18,7 @@ const staticLinks = [
 ];
 
 export async function SiteHeader() {
-  const loc = await getReaderLocation();
+  const [loc, member] = await Promise.all([getReaderLocation(), getReaderMembership()]);
   let categories: { slug: string; name: string }[] = [];
   try {
     categories = await prisma.category.findMany({
@@ -39,17 +41,27 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
+      <AutoLocate enabled={needsAutoLocate(loc)} />
       <div className="container-site py-3 flex items-center justify-between gap-4">
         <Link href="/" className="group">
           <div className="font-[family-name:var(--font-display)] text-2xl md:text-3xl tracking-tight text-ink">
             MedInsight
           </div>
           <div className="text-[0.65rem] uppercase tracking-[0.18em] text-muted group-hover:text-teal-deep transition-colors">
-            Healthcare & world affairs
+            News · Insights · Fiction
           </div>
         </Link>
         <div className="flex items-center gap-3 text-sm font-[family-name:var(--font-body)]">
           <LocationPicker currentLabel={loc.label} compact />
+          {member.isPlus ? (
+            <Link href="/plus" className="text-accent text-xs uppercase tracking-wider" title="MedInsight Plus">
+              Plus
+            </Link>
+          ) : (
+            <Link href="/plus" className="text-muted hover:text-ink text-xs uppercase tracking-wider">
+              Plus
+            </Link>
+          )}
           <Link href="/search" className="text-muted hover:text-ink">
             Search
           </Link>
@@ -99,6 +111,8 @@ export function SiteFooter() {
             <li><Link href="/blog">Blog</Link></li>
             <li><Link href="/category/healthcare">Healthcare</Link></li>
             <li><Link href="/category/medical-research">Research</Link></li>
+            <li><Link href="/newsletter">Newsletter</Link></li>
+            <li><Link href="/plus">MedInsight Plus</Link></li>
             <li><Link href="/directory">Directory</Link></li>
           </ul>
         </div>

@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
 import { getAIProviderLabel, getAIService } from "@/lib/ai";
 import { ClaimRisk, EditorialStatus } from "@/lib/constants";
+import { inferGeoFromItem } from "@/lib/news/geo-tag";
 import { readingTimeMinutes, slugify } from "@/lib/utils";
 import { siteUrl } from "@/lib/utils";
 
@@ -31,18 +32,49 @@ export async function applyEditorialGates(articleId: string) {
   const highRisk =
     article.claimRisk === ClaimRisk.HIGH ||
     article.claimRisk === ClaimRisk.CRITICAL;
+  const mediumRisk = article.claimRisk === ClaimRisk.MEDIUM;
+  const factOk =
+    article.factCheckStatus === "VERIFIED" ||
+    article.factCheckStatus === "NOT_REQUIRED";
+
+  // Attributed syndicated briefs (original paraphrase + source CTA):
+  // auto-publish only when claim risk is low and fact-check is clean.
+  const syndicatedBriefOk =
+    article.isSyndicated &&
+    !highRisk &&
+    !mediumRisk &&
+    factOk &&
+    (article.claimRisk === ClaimRisk.NONE || article.claimRisk === ClaimRisk.LOW);
+
+  if (syndicatedBriefOk) {
+    await prisma.article.update({
+      where: { id: articleId },
+      data: {
+        editorialStatus: EditorialStatus.PUBLISHED,
+        publishedAt: new Date(),
+        medicalDisclaimerRequired: article.category.isHealthcare || article.medicalDisclaimerRequired,
+      },
+    });
+    await prisma.editorialReview.create({
+      data: {
+        articleId,
+        stage: EditorialStatus.PUBLISHED,
+        decision: "auto-publish-syndicated-brief",
+        comments:
+          "Low-risk attributed briefing auto-published. High-risk clinical claims still require human medical review.",
+      },
+    });
+    await queueSocialDrafts(articleId);
+    return { autoPublished: true, status: EditorialStatus.PUBLISHED };
+  }
 
   if (highRisk || article.category.requireHumanApproval || !article.category.allowAutoPublish) {
-    const next =
-      highRisk || article.category.isHealthcare
-        ? EditorialStatus.EDITOR_REVIEW
-        : EditorialStatus.EDITOR_REVIEW;
+    const next = EditorialStatus.EDITOR_REVIEW;
     await prisma.article.update({
       where: { id: articleId },
       data: {
         editorialStatus: next,
-        factCheckStatus:
-          highRisk ? "PENDING" : article.factCheckStatus,
+        factCheckStatus: highRisk ? "PENDING" : article.factCheckStatus,
       },
     });
     await prisma.editorialReview.create({
@@ -65,6 +97,7 @@ export async function applyEditorialGates(articleId: string) {
       publishedAt: new Date(),
     },
   });
+  await queueSocialDrafts(articleId);
   return { autoPublished: true, status: EditorialStatus.PUBLISHED };
 }
 
@@ -74,14 +107,54 @@ export async function transitionArticle(
   reviewerId?: string,
   comments?: string,
 ) {
+  const current = await prisma.article.findUniqueOrThrow({
+    where: { id: articleId },
+    include: { category: true },
+  });
+
+  if (to === EditorialStatus.PUBLISHED) {
+    const highRisk =
+      current.claimRisk === ClaimRisk.HIGH || current.claimRisk === ClaimRisk.CRITICAL;
+    const needsMedical =
+      current.category.isHealthcare ||
+      current.medicalDisclaimerRequired ||
+      highRisk;
+    if (needsMedical) {
+      if (
+        current.factCheckStatus === "PENDING" ||
+        current.factCheckStatus === "FAILED" ||
+        current.factCheckStatus === "DISPUTED"
+      ) {
+        throw new Error(
+          "Cannot publish: fact-check must be verified (or marked not required) for healthcare content",
+        );
+      }
+      if (highRisk && !current.medicalReviewerId) {
+        throw new Error(
+          "Cannot publish: high-risk health claims require an assigned medical reviewer",
+        );
+      }
+      if (
+        current.category.requireHumanApproval &&
+        current.editorialStatus !== EditorialStatus.APPROVED &&
+        current.editorialStatus !== EditorialStatus.SCHEDULED
+      ) {
+        throw new Error(
+          "Cannot publish: article must be Approved first for this healthcare category",
+        );
+      }
+    }
+  }
+
   const article = await prisma.article.update({
     where: { id: articleId },
     data: {
       editorialStatus: to,
       publishedAt: to === EditorialStatus.PUBLISHED ? new Date() : undefined,
-      lastReviewedAt: to === EditorialStatus.APPROVED || to === EditorialStatus.PUBLISHED
-        ? new Date()
-        : undefined,
+      lastReviewedAt:
+        to === EditorialStatus.APPROVED || to === EditorialStatus.PUBLISHED
+          ? new Date()
+          : undefined,
     },
   });
   await prisma.editorialReview.create({
@@ -179,6 +252,13 @@ export async function createDraftFromSource(opts: {
   const existing = await prisma.article.findUnique({ where: { slug } });
   if (existing) slug = `${slug}-${Date.now().toString(36)}`;
 
+  const geo = inferGeoFromItem({
+    title: sourceArticle.title,
+    description: sourceArticle.description || undefined,
+    sourceName: sourceArticle.source.name,
+    url: sourceArticle.url,
+  });
+
   const plain = generated.body.replace(/<[^>]+>/g, " ");
   const article = await prisma.article.create({
     data: {
@@ -195,15 +275,20 @@ export async function createDraftFromSource(opts: {
       sourceName: sourceArticle.source.name,
       originalSourceUrl: sourceArticle.url,
       isSyndicated: true,
-      audienceScope: "INTERNATIONAL",
-      localeLabel: "International",
+      audienceScope: geo.audienceScope,
+      localeLabel: geo.localeLabel,
+      targetCountriesJson: JSON.stringify(geo.countries),
+      targetRegionsJson: JSON.stringify(geo.regions),
+      targetCitiesJson: "[]",
       aiAssisted: true,
       medicalDisclaimerRequired: category.isHealthcare,
       claimRisk: classified.claimRisk,
       factCheckStatus: fact.overallStatus,
       seoTitle: seo.seoTitle,
       seoDescription: seo.seoDescription,
-      featuredImageUrl: sourceArticle.imageUrl,
+      featuredImageUrl: sourceArticle.imageUrl
+        ? sourceArticle.imageUrl.replace(/&amp;/gi, "&")
+        : null,
       searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),
       sourceArticleId: sourceArticle.id,
       storyClusterId: sourceArticle.storyClusterId,
@@ -212,7 +297,7 @@ export async function createDraftFromSource(opts: {
           {
             label: sourceArticle.source.name,
             url: sourceArticle.url,
-            note: "Syndicated metadata / original brief; not a full republication",
+            note: "Attributed briefing — original MedInsight synthesis; not a full republication",
           },
         ],
       },

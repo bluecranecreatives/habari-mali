@@ -8,6 +8,10 @@ function decodeXml(text: string) {
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -28,8 +32,10 @@ function attr(block: string, name: string, attrName: string) {
 export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNewsItem[]> {
   const res = await fetch(feedUrl, {
     headers: {
-      "User-Agent": "MedInsightBot/1.0 (+https://medinsight.news; news aggregation metadata)",
-      Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml",
+      "User-Agent":
+        "MedInsightBot/1.0 (+https://medinsight.news; metadata aggregation; attribution briefs only)",
+      Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+      "Accept-Language": "en-KE,en;q=0.9",
     },
     next: { revalidate: 0 },
   });
@@ -69,22 +75,36 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
 }
 
 export async function fetchManyRssFeeds(feeds: string[], maxTotal = 20): Promise<RawNewsItem[]> {
-  const perFeed = Math.max(3, Math.ceil(maxTotal / Math.max(feeds.length, 1)));
-  const results: RawNewsItem[] = [];
+  const perFeed = Math.max(2, Math.ceil(maxTotal / Math.max(feeds.length, 1)));
+  const byFeed: RawNewsItem[][] = [];
   for (const feed of feeds) {
     try {
       const items = await fetchRssFeed(feed, perFeed);
-      results.push(...items);
+      byFeed.push(items);
     } catch (err) {
       console.warn("[rss]", feed, err instanceof Error ? err.message : err);
     }
   }
-  // de-dupe by URL
+
+  // Round-robin so Kenya/local feeds are not starved by large global feeds
+  const interleaved: RawNewsItem[] = [];
+  let idx = 0;
+  let added = true;
+  while (added && interleaved.length < maxTotal) {
+    added = false;
+    for (const list of byFeed) {
+      if (idx < list.length && interleaved.length < maxTotal) {
+        interleaved.push(list[idx]!);
+        added = true;
+      }
+    }
+    idx += 1;
+  }
+
   const seen = new Set<string>();
-  const unique = results.filter((r) => {
+  return interleaved.filter((r) => {
     if (seen.has(r.url)) return false;
     seen.add(r.url);
     return true;
   });
-  return unique.slice(0, maxTotal);
 }

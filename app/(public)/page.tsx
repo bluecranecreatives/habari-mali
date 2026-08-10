@@ -5,38 +5,55 @@ import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { MedicalDisclaimer } from "@/components/editorial/trust";
 import { LocationPicker } from "@/components/geo/location-picker";
+import { ContinueReadingRail } from "@/components/engagement/continue-rail";
+import { FictionSeriesCard } from "@/components/engagement/fiction-cards";
 import { getReaderLocation } from "@/lib/geo/location";
 import {
   findInternationalArticles,
   findLocalArticles,
   findPublishedArticles,
 } from "@/lib/geo/query";
+import { prisma } from "@/lib/db";
 
 export default async function HomePage() {
   const loc = await getReaderLocation();
-  const [latest, local, international, healthcare, research, blog] = await Promise.all([
+  const [latest, local, international, healthcare, research, blog, series] = await Promise.all([
     findPublishedArticles({ take: 8, preferLocal: true, location: loc }),
     findLocalArticles(4, loc),
     findInternationalArticles(6, loc),
     findPublishedArticles({
       take: 4,
       location: loc,
-      where: { category: { slug: "healthcare" } },
+      where: { category: { slug: "healthcare" }, isFiction: false },
     }),
     findPublishedArticles({
       take: 3,
       location: loc,
-      where: { category: { slug: "medical-research" } },
+      where: { category: { slug: "medical-research" }, isFiction: false },
     }),
     findPublishedArticles({
       take: 3,
       preferLocal: true,
       location: loc,
       where: {
+        isFiction: false,
         OR: [
           { category: { slug: "blog" } },
           { contentType: { in: ["EDUCATIONAL", "EXPLAINER"] } },
         ],
+      },
+    }),
+    prisma.series.findMany({
+      where: { isFiction: true },
+      orderBy: { sortOrder: "asc" },
+      take: 3,
+      include: {
+        articles: {
+          where: { editorialStatus: "PUBLISHED" },
+          orderBy: { episodeNumber: "asc" },
+          take: 1,
+        },
+        _count: { select: { articles: true } },
       },
     }),
   ]);
@@ -62,20 +79,18 @@ export default async function HomePage() {
       <div className="container-site py-8 space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-paper-deep/40 px-4 py-3">
           <div>
-            <div className="text-[0.65rem] uppercase tracking-wider text-muted">Edition</div>
+            <div className="text-[0.65rem] uppercase tracking-wider text-muted">Your edition</div>
             <p className="text-sm mt-1">
-              International coverage
               {loc.country || loc.region ? (
                 <>
-                  {" "}
-                  · prioritized for <strong>{loc.label}</strong>
+                  Local desk for <strong>{loc.label}</strong> · mixed with international coverage
                 </>
               ) : (
-                <> · set your location for local news & blogs</>
+                <>Detecting your location to mix local and international news…</>
               )}
             </p>
           </div>
-          <LocationPicker currentLabel={loc.label} />
+          <LocationPicker currentLabel={loc.label === "Detecting…" ? "Detecting…" : loc.label} />
         </div>
 
         <AdSlot placement="LEADERBOARD" />
@@ -89,6 +104,37 @@ export default async function HomePage() {
         )}
 
         <MedicalDisclaimer compact />
+        <ContinueReadingRail />
+
+        {series.length > 0 && (
+          <section>
+            <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
+              <div>
+                <div className="eyebrow">Stay up too late</div>
+                <h2 className="font-[family-name:var(--font-display)] text-3xl">Fiction binge</h2>
+              </div>
+              <Link href="/blog?shelf=fiction" className="text-xs uppercase tracking-wider text-accent">
+                All series
+              </Link>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {series.map((s) => {
+                const first = s.articles[0];
+                return (
+                  <FictionSeriesCard
+                    key={s.id}
+                    title={s.title}
+                    description={s.description}
+                    coverImageUrl={s.coverImageUrl}
+                    episodeCount={s._count.articles}
+                    tagline={s.description?.split("—")[0]?.trim()}
+                    href={first ? `/article/${first.slug}` : "/blog?shelf=fiction"}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {local.length > 0 && (
           <section>

@@ -656,3 +656,47 @@ export async function confirmPostCampaign(campaignId: string, formData: FormData
   const q = result.allOk ? "posted=1" : "posted=partial";
   redirect(`/admin/studio/${campaignId}?${q}`);
 }
+
+export async function createAiFictionAction(formData: FormData) {
+  const session = await requirePermission(["ai.run", "articles.write"]);
+  const brief = String(formData.get("brief") || "").trim();
+  if (!brief) throw new Error("Add a creative brief for the AI");
+
+  const publishMode = String(formData.get("publishMode") || "review") === "automatic"
+    ? "automatic"
+    : "review";
+  const socialRaw = String(formData.get("socialMode") || "off");
+  const socialMode =
+    socialRaw === "automatic" || socialRaw === "review" ? socialRaw : "off";
+
+  const { createAiFictionEpisode } = await import("@/lib/fiction/ai-create");
+  const result = await createAiFictionEpisode({
+    brief,
+    seriesId: String(formData.get("seriesId") || "").trim() || null,
+    newSeriesTitle: String(formData.get("newSeriesTitle") || "").trim() || null,
+    aiSlug: String(formData.get("aiSlug") || "auto"),
+    imageMode: (String(formData.get("imageMode") || "opensource") as
+      | "ai"
+      | "opensource"
+      | "none"),
+    publishMode,
+    socialMode,
+    tone: String(formData.get("tone") || "").trim() || undefined,
+    createdById: session.user.id,
+  });
+
+  revalidatePath("/blog");
+  revalidatePath("/");
+  revalidatePath("/admin/fiction");
+  revalidatePath("/admin/articles");
+  revalidatePath("/admin/queue");
+
+  // Prefer social review UI when a campaign was queued for approval
+  if (result.campaignId && !result.socialPosted) {
+    redirect(`/admin/studio/${result.campaignId}?fiction=1`);
+  }
+  if (!result.published) {
+    redirect(`/admin/articles/${result.article.id}?fiction=review`);
+  }
+  redirect(`/article/${result.article.slug}?fiction=auto`);
+}

@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { randomBytes } from "crypto";
+import { isProduction, storageMode } from "@/lib/env/runtime";
 
 export interface StorageProvider {
   upload(file: {
@@ -17,6 +18,11 @@ function safeName(filename: string) {
 
 class LocalStorageProvider implements StorageProvider {
   async upload(file: { filename: string; mimeType: string; bytes: Buffer }) {
+    if (isProduction() && process.env.ALLOW_LOCAL_STORAGE !== "true") {
+      throw new Error(
+        "Local disk uploads are disabled in production. Set STORAGE_PROVIDER=s3 (or R2 via S3_ENDPOINT).",
+      );
+    }
     const name = safeName(file.filename);
     const dir = path.join(process.cwd(), "public", "uploads", "media");
     await mkdir(dir, { recursive: true });
@@ -32,6 +38,7 @@ class S3StorageProvider implements StorageProvider {
     private accessKeyId: string,
     private secretAccessKey: string,
     private endpoint?: string,
+    private publicBaseUrl?: string,
   ) {}
 
   async upload(file: { filename: string; mimeType: string; bytes: Buffer }) {
@@ -56,6 +63,9 @@ class S3StorageProvider implements StorageProvider {
           ContentType: file.mimeType,
         }),
       );
+      if (this.publicBaseUrl) {
+        return { url: `${this.publicBaseUrl.replace(/\/$/, "")}/${key}` };
+      }
       if (this.endpoint) {
         return { url: `${this.endpoint.replace(/\/$/, "")}/${this.bucket}/${key}` };
       }
@@ -72,19 +82,17 @@ class S3StorageProvider implements StorageProvider {
 }
 
 export function getStorageProvider(): StorageProvider {
-  if (
-    process.env.STORAGE_PROVIDER === "s3" &&
-    process.env.S3_BUCKET &&
-    process.env.S3_ACCESS_KEY_ID &&
-    process.env.S3_SECRET_ACCESS_KEY
-  ) {
+  if (storageMode() === "s3") {
     return new S3StorageProvider(
-      process.env.S3_BUCKET,
+      process.env.S3_BUCKET!,
       process.env.S3_REGION || "us-east-1",
-      process.env.S3_ACCESS_KEY_ID,
-      process.env.S3_SECRET_ACCESS_KEY,
+      process.env.S3_ACCESS_KEY_ID!,
+      process.env.S3_SECRET_ACCESS_KEY!,
       process.env.S3_ENDPOINT || undefined,
+      process.env.S3_PUBLIC_URL || undefined,
     );
   }
   return new LocalStorageProvider();
 }
+
+export { storageMode };

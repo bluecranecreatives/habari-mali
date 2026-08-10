@@ -10,8 +10,14 @@ import {
   ContinueOnMedInsight,
   SyndicatedBriefBanner,
 } from "@/components/editorial/continue-reading";
+import { BookmarkButton } from "@/components/engagement/bookmark-button";
+import { ReadingProgress } from "@/components/engagement/reading-progress";
+import { FictionBanner, NextEpisodeCard } from "@/components/engagement/series-nav";
+import { SmartImage } from "@/components/media/smart-image";
+import { getReaderMembership } from "@/lib/billing/membership";
 import { articleSchema, breadcrumbSchema, JsonLd } from "@/lib/seo/schema";
 import { absoluteUrl } from "@/lib/utils";
+import Link from "next/link";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,10 +53,24 @@ export default async function ArticlePage({ params }: Props) {
       medicalReviewer: true,
       citations: { orderBy: { sortOrder: "asc" } },
       tags: { include: { tag: true } },
+      series: true,
       relatedFrom: { include: { to: { include: { category: true, author: true } } } },
     },
   });
   if (!article || article.editorialStatus !== "PUBLISHED") notFound();
+
+  let nextEpisode: { slug: string; title: string; episodeNumber: number | null } | null = null;
+  if (article.seriesId && article.episodeNumber != null) {
+    nextEpisode = await prisma.article.findFirst({
+      where: {
+        seriesId: article.seriesId,
+        editorialStatus: "PUBLISHED",
+        episodeNumber: { gt: article.episodeNumber },
+      },
+      orderBy: { episodeNumber: "asc" },
+      select: { slug: true, title: true, episodeNumber: true },
+    });
+  }
 
   const relatedLinked =
     article.relatedFrom.length > 0
@@ -91,9 +111,27 @@ export default async function ArticlePage({ params }: Props) {
   });
 
   const shareUrl = absoluteUrl(`/article/${article.slug}`);
+  const member = await getReaderMembership();
+  const earlyLocked =
+    Boolean(article.memberEarlyUntil) &&
+    article.memberEarlyUntil!.getTime() > Date.now() &&
+    !member.isPlus;
+
+  const teaserBody = earlyLocked
+    ? sanitizeHtml(
+        `<p>${article.excerpt || article.subtitle || ""}</p><p><em>This episode is in early access for MedInsight Plus members. It unlocks for everyone soon.</em></p>`,
+        { allowedTags: ["p", "em", "strong"] },
+      )
+    : safeBody;
 
   return (
     <div className="container-site py-8">
+      <ReadingProgress
+        slug={article.slug}
+        title={article.title}
+        seriesTitle={article.series?.title}
+        isFiction={article.isFiction}
+      />
       <AnalyticsBeacon path={`/article/${article.slug}`} articleId={article.id} />
       <JsonLd
         data={[
@@ -109,8 +147,15 @@ export default async function ArticlePage({ params }: Props) {
       <AdSlot placement="LEADERBOARD" className="mb-8" />
 
       <article className="max-w-3xl">
-        <div className="eyebrow flex gap-3">
+        <div className="eyebrow flex flex-wrap gap-3">
           <a href={`/category/${article.category.slug}`}>{article.category.name}</a>
+          {article.isFiction && <span className="text-accent">Fiction</span>}
+          {article.series && (
+            <a href="/blog?shelf=fiction">
+              {article.series.title}
+              {article.episodeNumber ? ` · Ep ${article.episodeNumber}` : ""}
+            </a>
+          )}
           {article.isSponsored && <span className="text-accent">Sponsored</span>}
           {article.isSyndicated && <span>Syndicated brief</span>}
         </div>
@@ -121,28 +166,36 @@ export default async function ArticlePage({ params }: Props) {
           <p className="mt-4 text-xl text-muted leading-relaxed">{article.subtitle}</p>
         )}
 
-        <TrustMeta
-          publishedAt={article.publishedAt}
-          updatedAt={article.updatedAt}
-          authorName={article.author.name}
-          authorHref={`/author/${article.author.slug}`}
-          reviewerName={article.medicalReviewer?.name}
-          aiAssisted={article.aiAssisted}
-          sourceName={article.sourceName}
-          sourceUrl={article.originalSourceUrl}
-          isSyndicated={article.isSyndicated}
-        />
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <TrustMeta
+            publishedAt={article.publishedAt}
+            updatedAt={article.updatedAt}
+            authorName={article.author.name}
+            authorHref={`/author/${article.author.slug}`}
+            reviewerName={article.medicalReviewer?.name}
+            aiAssisted={article.aiAssisted}
+            sourceName={article.sourceName}
+            sourceUrl={article.originalSourceUrl}
+            isSyndicated={article.isSyndicated}
+          />
+          <BookmarkButton slug={article.slug} title={article.title} />
+        </div>
 
         {article.featuredImageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={article.featuredImageUrl}
-            alt={article.featuredImageAlt || ""}
-            className="w-full aspect-[16/9] object-cover mb-8"
-          />
+          <div className="relative w-full aspect-[16/9] mb-8 mt-6 overflow-hidden bg-paper-deep">
+            <SmartImage
+              src={article.featuredImageUrl}
+              alt={article.featuredImageAlt || ""}
+              fill
+              tone="article"
+              priority
+              className="object-cover"
+            />
+          </div>
         )}
 
-        {article.medicalDisclaimerRequired && <MedicalDisclaimer />}
+        {article.isFiction ? <FictionBanner /> : null}
+        {!article.isFiction && article.medicalDisclaimerRequired && <MedicalDisclaimer />}
 
         {article.isSyndicated && (
           <SyndicatedBriefBanner
@@ -151,7 +204,35 @@ export default async function ArticlePage({ params }: Props) {
           />
         )}
 
-        <div className="prose-article" dangerouslySetInnerHTML={{ __html: safeBody }} />
+        {earlyLocked && (
+          <div className="mb-6 border border-accent/40 bg-accent/10 p-5">
+            <div className="eyebrow text-accent">Plus early access</div>
+            <p className="mt-2 text-sm leading-relaxed">
+              Members can read this episode now. Everyone else gets it{" "}
+              {article.memberEarlyUntil
+                ? `after ${article.memberEarlyUntil.toLocaleString()}`
+                : "soon"}
+              . News stays free — this is only for fiction drops.
+            </p>
+            <Link
+              href="/plus"
+              className="inline-block mt-4 bg-accent text-paper px-4 py-2 text-xs uppercase tracking-wider"
+            >
+              Unlock with Plus · $4.99/mo
+            </Link>
+          </div>
+        )}
+
+        <div className="prose-article" dangerouslySetInnerHTML={{ __html: teaserBody }} />
+
+        {article.isFiction && !earlyLocked && (
+          <NextEpisodeCard
+            seriesTitle={article.series?.title || "Series"}
+            episodeNumber={article.episodeNumber || 1}
+            cliffhanger={article.cliffhanger}
+            next={nextEpisode}
+          />
+        )}
 
         {article.isSyndicated && article.originalSourceUrl && (
           <div className="my-8 flex flex-wrap gap-3">

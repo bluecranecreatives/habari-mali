@@ -19,7 +19,11 @@ export default async function AdminStudioPage() {
         <h1 className="font-[family-name:var(--font-display)] text-4xl">Content Studio</h1>
         <p className="text-sm text-muted mt-2 max-w-2xl">
           Tell AI what to create. Review platform previews (Facebook, Instagram, X, LinkedIn,
-          WhatsApp, Telegram), then approve and post in one click.
+          WhatsApp, Telegram), then approve and post in one click. For binge fiction episodes, use{" "}
+          <Link href="/admin/fiction" className="text-teal-deep underline">
+            AI Fiction Studio
+          </Link>
+          .
         </p>
         <p className="text-xs text-muted mt-2">
           Social connector: <strong>{social.provider}</strong>

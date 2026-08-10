@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/db";
 import { getEnabledByDriver } from "@/lib/integrations/store";
+import {
+  GLOBAL_HEALTH_FEEDS,
+  KENYA_EAST_AFRICA_FEEDS,
+} from "@/lib/news/geo-tag";
 
 export type NewsProviderId = "rss" | "guardian" | "newsapi" | "stub";
 
@@ -15,13 +19,10 @@ export type NewsApiConfig = {
   rssFeeds: string[];
 };
 
-export const DEFAULT_RSS_FEEDS = [
-  "https://www.theguardian.com/society/health/rss",
-  "https://www.who.int/rss-feeds/news-english.xml",
-  "https://feeds.bbci.co.uk/news/health/rss.xml",
-  "https://www.sciencedaily.com/rss/health_medicine.xml",
-  "https://medicalxpress.com/rss-feed/",
-];
+/** Global + Kenya/East Africa — metadata only; briefs are original. */
+export const DEFAULT_RSS_FEEDS = [...GLOBAL_HEALTH_FEEDS, ...KENYA_EAST_AFRICA_FEEDS];
+
+export { GLOBAL_HEALTH_FEEDS, KENYA_EAST_AFRICA_FEEDS };
 
 const KEYS = {
   enabled: "news.enabled",

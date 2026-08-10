@@ -10,9 +10,18 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "db:deploy": "prisma db push",
+    "db:use-postgres": "tsx scripts/set-db-provider.ts postgresql",
+    "db:use-sqlite": "tsx scripts/set-db-provider.ts sqlite",
+    "secrets:generate": "tsx scripts/generate-secrets.ts",
+    "launch:check": "tsx --env-file=.env scripts/launch-check.ts",
     "postinstall": "prisma generate",
     "test:editorial": "tsx scripts/test-editorial.ts",
-    "enrich:briefs": "tsx scripts/enrich-syndicated-briefs.ts"
+    "enrich:briefs": "tsx scripts/enrich-syndicated-briefs.ts",
+    "ingest:kenya": "tsx scripts/ingest-kenya-desk.ts",
+    "cleanup:kenya": "tsx scripts/cleanup-kenya-nonhealth.ts",
+    "seed:fiction": "tsx scripts/seed-fiction-series.ts",
+    "seed:geo": "tsx scripts/seed-geo-targeting.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

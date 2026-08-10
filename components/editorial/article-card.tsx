@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SmartImage } from "@/components/media/smart-image";
 import { formatDate } from "@/lib/utils";
 
 type ArticleCardProps = {
@@ -10,6 +11,7 @@ type ArticleCardProps = {
     readingTimeMinutes?: number;
     featuredImageUrl?: string | null;
     isSponsored?: boolean;
+    isFiction?: boolean;
     audienceScope?: string | null;
     localeLabel?: string | null;
     category?: { name: string; slug: string } | null;
@@ -39,6 +41,31 @@ function GeoBadge({
   );
 }
 
+function CardImage({
+  src,
+  tone,
+  priority,
+  className,
+}: {
+  src: string;
+  tone: "hero" | "card";
+  priority?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`relative overflow-hidden bg-paper-deep ${className || ""}`}>
+      <SmartImage
+        src={src}
+        alt=""
+        fill
+        tone={tone}
+        priority={priority}
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
 export function ArticleCard({ article, variant = "standard" }: ArticleCardProps) {
   if (variant === "hero") {
     return (
@@ -46,6 +73,7 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
         <div>
           <div className="eyebrow flex flex-wrap gap-2 items-center">
             <span>{article.category?.name ?? "News"}</span>
+            {article.isFiction ? <span className="text-accent">Fiction</span> : null}
             <GeoBadge audienceScope={article.audienceScope} localeLabel={article.localeLabel} />
           </div>
           <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl md:text-5xl leading-[1.05] tracking-tight">
@@ -60,15 +88,17 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
             {article.author?.name && <span>{article.author.name}</span>}
             <span>{formatDate(article.publishedAt)}</span>
             {article.readingTimeMinutes ? <span>{article.readingTimeMinutes} min read</span> : null}
-            {article.isSponsored ? <span className="text-accent uppercase tracking-wider text-xs">Sponsored</span> : null}
+            {article.isSponsored ? (
+              <span className="text-accent uppercase tracking-wider text-xs">Sponsored</span>
+            ) : null}
           </div>
         </div>
         {article.featuredImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <CardImage
             src={article.featuredImageUrl}
-            alt=""
-            className="w-full aspect-[16/10] object-cover animate-rise-delay"
+            tone="hero"
+            priority
+            className="w-full aspect-[16/10] animate-rise-delay"
           />
         ) : (
           <div className="w-full aspect-[16/10] bg-paper-deep" />
@@ -97,18 +127,17 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
   return (
     <article className="group">
       {article.featuredImageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <CardImage
           src={article.featuredImageUrl}
-          alt=""
-          className="w-full aspect-[16/10] object-cover mb-3"
-          loading="lazy"
+          tone="card"
+          className="w-full aspect-[16/10] mb-3"
         />
       ) : (
         <div className="w-full aspect-[16/10] bg-paper-deep mb-3" />
       )}
       <div className="eyebrow flex gap-2 items-center flex-wrap">
         <span>{article.category?.name}</span>
+        {article.isFiction ? <span className="text-accent">Fiction</span> : null}
         <GeoBadge audienceScope={article.audienceScope} localeLabel={article.localeLabel} />
         {article.isSponsored ? <span className="text-accent">Sponsored</span> : null}
       </div>

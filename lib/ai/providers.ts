@@ -1,7 +1,59 @@
 import type { AIService, SocialPlatform } from "@/lib/ai/types";
+import { BRIEFING_SYSTEM_PROMPT } from "@/lib/ai/briefing-policy";
+import { fictionSystemPrompt } from "@/lib/ai/fiction-guidelines";
 import { StubProvider } from "@/lib/ai/stub";
 
 type ChatFn = (system: string, user: string) => Promise<string | null>;
+
+async function fictionViaChat(
+  chat: ChatFn,
+  stub: StubProvider,
+  input: Parameters<AIService["generateFictionEpisode"]>[0],
+) {
+  const content = await chat(
+    fictionSystemPrompt(input.tone ? `Tone: ${input.tone}` : undefined),
+    JSON.stringify({
+      brief: input.brief,
+      seriesTitle: input.seriesTitle || null,
+      episodeNumber: input.episodeNumber || null,
+      totalHint: input.totalHint || null,
+      previousCliffhanger: input.previousCliffhanger || null,
+    }),
+  );
+  if (!content) return stub.generateFictionEpisode(input);
+  try {
+    const parsed = JSON.parse(content.replace(/```json|```/g, "").trim()) as {
+      headline?: string;
+      dek?: string;
+      cliffhanger?: string;
+      bodyParagraphs?: string[];
+      imagePrompt?: string;
+      seriesTitleSuggestion?: string;
+      tags?: string[];
+    };
+    const paragraphs = Array.isArray(parsed.bodyParagraphs)
+      ? parsed.bodyParagraphs.map(String).filter(Boolean)
+      : [];
+    if (!parsed.headline || paragraphs.length < 2) {
+      return stub.generateFictionEpisode(input);
+    }
+    return {
+      headline: String(parsed.headline),
+      dek: String(parsed.dek || "").slice(0, 220),
+      cliffhanger: String(parsed.cliffhanger || "The next door is already unlocked."),
+      bodyParagraphs: paragraphs.slice(0, 10),
+      imagePrompt:
+        String(parsed.imagePrompt || "").trim() ||
+        `Cinematic moody scene for: ${parsed.headline}. Photorealistic, no text, no logos.`,
+      seriesTitleSuggestion: String(
+        parsed.seriesTitleSuggestion || input.seriesTitle || "MedInsight Fiction",
+      ),
+      tags: Array.isArray(parsed.tags) ? parsed.tags.map(String).slice(0, 8) : ["fiction"],
+    };
+  } catch {
+    return stub.generateFictionEpisode(input);
+  }
+}
 
 async function articleViaChat(
   chat: ChatFn,
@@ -14,17 +66,14 @@ async function articleViaChat(
   },
 ) {
   const content = await chat(
-    `You are a MedInsight healthcare newsroom assistant. Write an ORIGINAL briefing (never copy full source text).
-Return JSON only: title, subtitle, body (HTML), excerpt.
-Body MUST include:
-- Opening "What happened" paragraph
-- <h2>Why it matters</h2>
-- <h2>Context</h2>
-- <h2>What to watch next</h2>
-- A clear CTA link to the sourceUrl with rel noopener
-- Disclaimer that this is not medical advice and not a full republication
-Tone: ${input.tone || "precise, international, non-sensational"}. Keep useful and specific, ~350-500 words.`,
-    JSON.stringify(input),
+    `${BRIEFING_SYSTEM_PROMPT}\nTone override: ${input.tone || "precise, international, non-sensational"}.`,
+    JSON.stringify({
+      headline: input.headline,
+      sourceSummary: input.sourceSummary,
+      sourceUrl: input.sourceUrl,
+      rules:
+        "Rephrase fully. Attribute source. Link out. No full-text reuse. No plagiarism.",
+    }),
   );
   if (!content) return stub.generateArticle(input);
   try {
@@ -198,6 +247,8 @@ Disclose nothing about being AI. Brand: MedInsight.`,
   generateFAQ = (input: { title: string; body: string }) => this.stub.generateFAQ(input);
   generateSocialCampaign = (input: Parameters<AIService["generateSocialCampaign"]>[0]) =>
     campaignViaChat((s, u) => this.chat(s, u), this.stub, input);
+  generateFictionEpisode = (input: Parameters<AIService["generateFictionEpisode"]>[0]) =>
+    fictionViaChat((s, u) => this.chat(s, u), this.stub, input);
 }
 
 export class AnthropicProvider implements AIService {
@@ -219,7 +270,7 @@ export class AnthropicProvider implements AIService {
         },
         body: JSON.stringify({
           model: this.model,
-          max_tokens: 2048,
+          max_tokens: 4096,
           system,
           messages: [{ role: "user", content: user }],
         }),
@@ -259,6 +310,8 @@ export class AnthropicProvider implements AIService {
   generateFAQ = (input: { title: string; body: string }) => this.stub.generateFAQ(input);
   generateSocialCampaign = (input: Parameters<AIService["generateSocialCampaign"]>[0]) =>
     campaignViaChat((s, u) => this.chat(s, u), this.stub, input);
+  generateFictionEpisode = (input: Parameters<AIService["generateFictionEpisode"]>[0]) =>
+    fictionViaChat((s, u) => this.chat(s, u), this.stub, input);
 }
 
 export class GeminiProvider implements AIService {
@@ -317,4 +370,6 @@ export class GeminiProvider implements AIService {
   generateFAQ = (input: { title: string; body: string }) => this.stub.generateFAQ(input);
   generateSocialCampaign = (input: Parameters<AIService["generateSocialCampaign"]>[0]) =>
     campaignViaChat((s, u) => this.chat(s, u), this.stub, input);
+  generateFictionEpisode = (input: Parameters<AIService["generateFictionEpisode"]>[0]) =>
+    fictionViaChat((s, u) => this.chat(s, u), this.stub, input);
 }

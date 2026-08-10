@@ -3,6 +3,7 @@ import { adsGloballyEnabled, getActiveAdForPlacement } from "@/lib/ads/inventory
 import { getAdSenseConfig } from "@/lib/ads/adsense-config";
 import { AdTracker } from "@/components/ads/ad-tracker";
 import { AdSenseUnit } from "@/components/ads/adsense";
+import { getReaderMembership } from "@/lib/billing/membership";
 
 export async function AdSlot({
   placement,
@@ -13,6 +14,12 @@ export async function AdSlot({
 }) {
   const enabled = await adsGloballyEnabled();
   if (!enabled) return null;
+
+  // Plus perk: hide noisy slots (news stays free; we just show fewer ads)
+  const member = await getReaderMembership();
+  if (member.isPlus && (placement === "SIDEBAR" || placement === "IN_ARTICLE" || placement === "MOBILE")) {
+    return null;
+  }
 
   const direct = await getActiveAdForPlacement(placement);
   if (direct) {

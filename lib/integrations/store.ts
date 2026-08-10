@@ -4,6 +4,7 @@ import {
   type IntegrationCategory,
   type IntegrationTemplate,
 } from "@/lib/integrations/catalog";
+import { openSecrets, sealSecrets } from "@/lib/security/secrets";
 
 export type IntegrationRecord = {
   id: string;
@@ -20,7 +21,7 @@ export type IntegrationRecord = {
   updatedAt: Date;
 };
 
-function parseJson(raw: string): Record<string, string> {
+function parseConfig(raw: string): Record<string, string> {
   try {
     const v = JSON.parse(raw || "{}") as unknown;
     if (!v || typeof v !== "object" || Array.isArray(v)) return {};
@@ -57,8 +58,8 @@ function mapRow(row: {
     driver: row.driver,
     isEnabled: row.isEnabled,
     isPrimary: row.isPrimary,
-    config: parseJson(row.configJson),
-    secrets: parseJson(row.secretsJson),
+    config: parseConfig(row.configJson),
+    secrets: openSecrets(row.secretsJson),
     notes: row.notes,
     sortOrder: row.sortOrder,
     updatedAt: row.updatedAt,
@@ -134,7 +135,7 @@ export async function upsertIntegration(input: UpsertIntegrationInput) {
     ? getTemplate(input.templateSlug)
     : undefined;
 
-  let existing = input.id
+  const existing = input.id
     ? await prisma.integration.findUnique({ where: { id: input.id } })
     : null;
 
@@ -159,8 +160,8 @@ export async function upsertIntegration(input: UpsertIntegrationInput) {
     }
   }
 
-  const prevSecrets = existing ? parseJson(existing.secretsJson) : {};
-  const prevConfig = existing ? parseJson(existing.configJson) : {};
+  const prevSecrets = existing ? openSecrets(existing.secretsJson) : {};
+  const prevConfig = existing ? parseConfig(existing.configJson) : {};
   const nextConfig = { ...prevConfig, ...(input.config || {}) };
 
   const nextSecrets = { ...prevSecrets };
@@ -170,6 +171,8 @@ export async function upsertIntegration(input: UpsertIntegrationInput) {
     if (v === "" || v.startsWith("••••")) continue; // keep existing
     nextSecrets[k] = v;
   }
+
+  const sealed = sealSecrets(nextSecrets);
 
   const isPrimary = input.isPrimary ?? existing?.isPrimary ?? false;
   const isEnabled = input.isEnabled ?? existing?.isEnabled ?? true;
@@ -194,7 +197,7 @@ export async function upsertIntegration(input: UpsertIntegrationInput) {
         isPrimary,
         notes: input.notes === undefined ? existing.notes : input.notes,
         configJson: JSON.stringify(nextConfig),
-        secretsJson: JSON.stringify(nextSecrets),
+        secretsJson: sealed,
       },
     });
     return mapRow(row);
@@ -210,7 +213,7 @@ export async function upsertIntegration(input: UpsertIntegrationInput) {
       isPrimary,
       notes: input.notes || null,
       configJson: JSON.stringify(nextConfig),
-      secretsJson: JSON.stringify(nextSecrets),
+      secretsJson: sealed,
     },
   });
   return mapRow(row);

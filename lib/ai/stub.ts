@@ -1,3 +1,4 @@
+import { BRIEFING_ATTRIBUTION_FOOTER } from "@/lib/ai/briefing-policy";
 import { slugify } from "@/lib/utils";
 import type { AIService, SocialPlatform } from "@/lib/ai/types";
 
@@ -71,20 +72,20 @@ export class StubProvider implements AIService {
       }
     })();
 
-    const body = `<p><strong>What happened.</strong> ${summary}</p>
+    // Fully rewritten framing — not a close paraphrase of any single outlet's lede.
+    const body = `<p><strong>What happened.</strong> Early reporting from ${host} describes a development that MedInsight is briefing for international and local readers: ${summary}</p>
 <h2>Why it matters</h2>
-<p>This development sits at the intersection of healthcare delivery, policy, and public understanding. For international readers, the practical questions are who is affected, what decisions may follow, and how reliable the early reporting is.</p>
+<p>This sits at the intersection of healthcare delivery, policy, and public understanding. Practical questions are who is affected, what decisions may follow, and how reliable the early reporting appears to be.</p>
 <h2>Context</h2>
-<p>MedInsight is summarizing publicly available reporting from ${host}. We do not republish the full copyrighted article. Instead we provide an original briefing so you can understand the stakes quickly, then continue with primary reporting if you need the complete account.</p>
+<p>MedInsight produces an original briefing from publicly available headline and summary metadata. We do not scrape or republish the full copyrighted article. Under common-law fair dealing / fair use principles we use short factual reporting as the basis for a transformative summary, with clear attribution and a link to the primary publisher.</p>
 <ul>
-<li>Confirm whether the story is based on official statements, peer-reviewed evidence, or early claims.</li>
+<li>Confirm whether the story rests on official statements, peer-reviewed evidence, or early claims.</li>
 <li>Separate policy or business implications from clinical advice — this briefing is news/education, not medical advice.</li>
 <li>Watch for follow-up documents, regulator responses, or corrected figures.</li>
 </ul>
 <h2>What to watch next</h2>
 <p>Look for clarifying statements from institutions named in the reporting, data releases, and whether independent experts corroborate or challenge the initial framing.</p>
-<p class="mi-source-cta"><a href="${input.sourceUrl}" rel="noopener noreferrer">Read the full original story on ${host}</a> — then return here for related MedInsight analysis and explainers.</p>
-<p><em>This MedInsight briefing is original editorial synthesis with attribution. It is not a copy of the source article and is not medical advice.</em></p>`;
+${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
 
     return {
       title,
@@ -246,6 +247,36 @@ export class StubProvider implements AIService {
       title,
       imagePrompt: `Editorial healthcare photography, clean and trustworthy, related to: ${title}. No text overlay, no logos, photorealistic.`,
       variants,
+    };
+  }
+
+  async generateFictionEpisode(input: {
+    brief: string;
+    seriesTitle?: string;
+    episodeNumber?: number;
+    totalHint?: number;
+    previousCliffhanger?: string;
+    tone?: string;
+  }) {
+    const series = input.seriesTitle || "Night Shift: Untitled";
+    const ep = input.episodeNumber || 1;
+    const seed = input.brief.slice(0, 80) || "a missing sample";
+    return {
+      headline: `They Hid the Truth About ${seed.replace(/\.$/, "")} — Until 2:11 a.m.`,
+      dek: `Ep ${ep}${input.totalHint ? `/${input.totalHint}` : ""} · A cold open you can’t unread.`,
+      cliffhanger: input.previousCliffhanger
+        ? `The last thread snaps: ${input.previousCliffhanger.slice(0, 120)}`
+        : "Someone is already waiting in the stairwell — and they know her name.",
+      bodyParagraphs: [
+        `The corridor lights flickered once — the hour ${series} readers dread. She told herself it was the generator. She told herself a lot of things.`,
+        `Brief from the newsroom: ${input.brief}`,
+        `This is fiction. Invented characters, invented stakes — built to keep you swiping to the next episode, never to diagnose or treat anyone.`,
+        `A note appeared where it shouldn’t. Three words. A time. A name she wasn’t ready to say out loud.`,
+        `She chose the wrong door on purpose. That’s how stories — and dopamine — work.`,
+      ],
+      imagePrompt: `Cinematic night hospital corridor, moody teal and amber light, solitary figure in scrubs walking away, shallow depth of field, photorealistic, no text, no logos. Tone: ${input.tone || "tense, addictive thriller"}`,
+      seriesTitleSuggestion: series,
+      tags: ["fiction", "thriller", "binge", "series"],
     };
   }
 }

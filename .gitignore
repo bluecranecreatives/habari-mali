@@ -39,6 +39,9 @@ yarn-error.log*
 /prisma/*.db
 /prisma/*.db-journal
 
+# uploaded media (local disk)
+/public/uploads
+
 # vercel
 .vercel
 

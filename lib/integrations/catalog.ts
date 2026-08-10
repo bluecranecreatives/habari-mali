@@ -6,6 +6,7 @@ export type IntegrationCategory =
   | "ads"
   | "analytics"
   | "storage"
+  | "billing"
   | "other";
 
 export type IntegrationField = {
@@ -156,6 +157,29 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     ],
   },
   {
+    slug: "stripe",
+    category: "billing",
+    name: "Stripe",
+    driver: "stripe",
+    description: "MedInsight Plus subscriptions (Checkout + Customer Portal)",
+    fields: [
+      { key: "secretKey", label: "Secret key", secret: true, placeholder: "sk_live_… or sk_test_…" },
+      { key: "webhookSecret", label: "Webhook signing secret", secret: true, placeholder: "whsec_…" },
+      {
+        key: "priceId",
+        label: "Plus monthly Price ID",
+        config: true,
+        placeholder: "price_…",
+      },
+      {
+        key: "publishableKey",
+        label: "Publishable key (optional)",
+        config: true,
+        placeholder: "pk_…",
+      },
+    ],
+  },
+  {
     slug: "custom",
     category: "other",
     name: "Custom / other API",
@@ -174,6 +198,7 @@ export const INTEGRATION_CATEGORIES: { id: IntegrationCategory; label: string }[
   { id: "news", label: "News ingest" },
   { id: "social", label: "Social" },
   { id: "email", label: "Email" },
+  { id: "billing", label: "Billing" },
   { id: "ads", label: "Ads" },
   { id: "analytics", label: "Analytics" },
   { id: "storage", label: "Storage" },

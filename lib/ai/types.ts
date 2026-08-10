@@ -73,4 +73,20 @@ export interface AIService {
     imagePrompt: string;
     variants: { platform: SocialPlatform; content: string }[];
   }>;
+  generateFictionEpisode(input: {
+    brief: string;
+    seriesTitle?: string;
+    episodeNumber?: number;
+    totalHint?: number;
+    previousCliffhanger?: string;
+    tone?: string;
+  }): Promise<{
+    headline: string;
+    dek: string;
+    cliffhanger: string;
+    bodyParagraphs: string[];
+    imagePrompt: string;
+    seriesTitleSuggestion: string;
+    tags: string[];
+  }>;
 }

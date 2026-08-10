@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { getSocialConnectorStatus } from "@/lib/social/connectors";
@@ -26,19 +27,19 @@ export default async function AdminSocialPage() {
           <p className="text-sm text-muted max-w-2xl">
             Platform-specific drafts generated on publish. Approve them here, then they go out via
             the social connector. For brief → preview → post packs, use{" "}
-            <a href="/admin/studio" className="text-teal-deep underline">
+            <Link href="/admin/studio" className="text-teal-deep underline">
               Content Studio
-            </a>
+            </Link>
             .
           </p>
         </div>
         <div className="flex gap-2">
-          <a
+          <Link
             href="/admin/studio"
             className="border border-teal bg-teal/10 px-3 py-2 text-xs uppercase tracking-wider text-teal-deep"
           >
             Content Studio
-          </a>
+          </Link>
           <form action={runSocialPublishQueue}>
             <button className="border border-line bg-paper px-3 py-2 text-xs uppercase tracking-wider hover:border-teal">
               Run publish queue

@@ -1,46 +1,64 @@
 # MedInsight — Deployment Architecture
 
-## Local
+## Local (SQLite)
 
 ```bash
 cp .env.example .env
 npm install
 npx prisma db push
 npm run db:seed
+npm run launch:check
 npm run dev
 ```
 
-Optional Postgres via Docker:
+Optional local Postgres (requires Docker):
 
 ```bash
 docker compose up -d
-# then set DATABASE_URL="postgresql://medinsight:medinsight@localhost:5432/medinsight"
-npx prisma db push
+npm run db:use-postgres
+# set DATABASE_URL=postgresql://medinsight:medinsight@localhost:5432/medinsight?schema=public
+npx prisma db push && npm run db:seed
 ```
+
+Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (default local: `admin@medinsight.news` / `admin123!`).
+
+## Soft launch on Vercel (you: domain DNS + Stripe)
+
+1. Create Neon / Supabase / RDS **Postgres**.
+2. Locally or in CI: `npm run db:use-postgres` (commit schema with `provider = "postgresql"` for the deploy branch, or run in build step).
+3. Set Vercel env from `.env.example` — start with the Vercel URL for `NEXT_PUBLIC_SITE_URL` + `NEXTAUTH_URL`, then switch to `https://medinsight.news` after DNS.
+4. Build command suggestion: `npx prisma generate && npx prisma db push && next build`
+5. Seed once with a strong `ADMIN_PASSWORD` (never leave `admin123!` in production).
+6. Set `CRON_SECRET` — Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.
+7. Set `STORAGE_PROVIDER=s3` (S3 or Cloudflare R2 via `S3_ENDPOINT` + `S3_PUBLIC_URL`).
+8. Optional: `RESEND_API_KEY` after you verify `EMAIL_FROM` on your domain.
+9. **You:** DNS + Stripe keys. Until Stripe is live, Plus checkout is blocked in production (no free stub).
 
 ## Production target
 
 | Piece | Recommendation |
 |-------|----------------|
-| App | Vercel (see `vercel.json` crons) or any Node 20+ host |
-| DB | Neon / Supabase / RDS Postgres |
-| Storage | `STORAGE_PROVIDER=s3` + bucket credentials (or local disk on a single VM) |
+| App | Vercel (`vercel.json` crons) or Docker (`Dockerfile`) |
+| DB | Neon / Supabase / RDS Postgres (`npm run db:use-postgres`) |
+| Storage | S3 or R2 (`STORAGE_PROVIDER=s3`) |
 | CDN | Cloudflare in front of the app |
-| Cron | Vercel crons **or** external scheduler → `/api/cron/*` with `Authorization: Bearer $CRON_SECRET` |
-| Email | Resend (`RESEND_API_KEY`) |
-| Social | Ayrshare integration in Admin → Integrations |
-| AI | OpenAI / Anthropic / Gemini via Integrations |
-| Analytics | GA4 + first-party `/api/analytics/event` |
+| Cron | Vercel crons → `/api/cron/*` |
+| Email | Resend after domain verify |
+| Billing | Stripe (owner-configured) |
+| Social / AI | Admin → Integrations |
 
 ## Required secrets
 
 - `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`
 - `CRON_SECRET`
 - `DATABASE_URL` (Postgres in production)
+- Strong `ADMIN_PASSWORD` for first seed
+
+Generate locals: `npm run secrets:generate`
 
 ## Health
 
-`GET /api/health` — DB + provider/integration status (no secret values).
+`GET /api/health` — DB + readiness flags (no secret values).
 
 ## Scaling path
 
