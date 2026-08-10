@@ -64,4 +64,13 @@ export interface AIService {
   }): Promise<string[]>;
   suggestOutline(topic: string): Promise<string[]>;
   generateFAQ(input: { title: string; body: string }): Promise<{ q: string; a: string }[]>;
+  generateSocialCampaign(input: {
+    brief: string;
+    linkUrl?: string;
+    platforms?: SocialPlatform[];
+  }): Promise<{
+    title: string;
+    imagePrompt: string;
+    variants: { platform: SocialPlatform; content: string }[];
+  }>;
 }

@@ -27,6 +27,7 @@ model User {
   auditLogs        AuditLog[]
   editorialReviews EditorialReview[] @relation("Reviewer")
   socialApprovals  SocialPost[]      @relation("SocialApprover")
+  campaigns        SocialCampaign[]  @relation("CampaignAuthor")
 }
 
 model Role {
@@ -337,7 +338,29 @@ model Advertisement {
   endAt       DateTime?
   campaignId  String?
   campaign    AdvertiserCampaign? @relation(fields: [campaignId], references: [id])
+  /// Advertiser rate card / estimated revenue (USD)
+  cpmRate     Float               @default(5)
+  cpcRate     Float               @default(0.4)
+  budgetCap   Float?
+  impressions Int                 @default(0)
+  clicks      Int                 @default(0)
+  notes       String?
   createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model AdOpportunity {
+  id           String   @id @default(uuid())
+  title        String
+  placement    String
+  description  String?
+  cpmFrom      Float    @default(5)
+  cpcFrom      Float    @default(0.35)
+  monthlyFrom  Float?
+  isAvailable  Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model AdvertiserCampaign {
@@ -380,19 +403,43 @@ model AnalyticsEvent {
 }
 
 model SocialPost {
-  id           String    @id @default(uuid())
-  articleId    String?
-  article      Article?  @relation(fields: [articleId], references: [id], onDelete: SetNull)
-  platform     String
-  content      String
-  status       String    @default("DRAFT")
-  scheduledAt  DateTime?
-  publishedAt  DateTime?
-  approverId   String?
-  approver     User?     @relation("SocialApprover", fields: [approverId], references: [id])
-  errorMessage String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  articleId      String?
+  article        Article?  @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  campaignId     String?
+  campaign       SocialCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  platform       String
+  content        String
+  mediaUrl       String?
+  status         String    @default("DRAFT")
+  scheduledAt    DateTime?
+  publishedAt    DateTime?
+  approverId     String?
+  approver       User?     @relation("SocialApprover", fields: [approverId], references: [id])
+  externalPostId String?
+  errorMessage   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+/// Admin-directed AI social pack: brief → multi-platform copy + image → approve → post
+model SocialCampaign {
+  id           String       @id @default(uuid())
+  title        String
+  brief        String
+  status       String       @default("DRAFT")
+  aiProvider   String?
+  linkUrl      String?
+  imageUrl     String?
+  imageSource  String?
+  imageCredit  String?
+  imagePrompt  String?
+  variantsJson String       @default("[]")
+  createdById  String?
+  createdBy    User?        @relation("CampaignAuthor", fields: [createdById], references: [id])
+  posts        SocialPost[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 }
 
 model ScheduledJob {
@@ -425,6 +472,26 @@ model Setting {
   key       String   @unique
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// External API / provider credentials — add, edit, disable, or delete without code changes.
+model Integration {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  category    String
+  name        String
+  driver      String
+  isEnabled   Boolean  @default(true)
+  isPrimary   Boolean  @default(false)
+  configJson  String   @default("{}")
+  secretsJson String   @default("{}")
+  notes       String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category, isEnabled])
+  @@index([category, isPrimary])
 }
 
 model DirectoryListing {

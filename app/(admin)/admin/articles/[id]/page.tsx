@@ -6,6 +6,7 @@ import {
   approveArticle,
   publishArticle,
   rejectArticle,
+  regenerateSocialForArticle,
   runAiAssist,
   sendToEditorReview,
 } from "@/app/(admin)/admin/actions";
@@ -52,12 +53,20 @@ export default async function AdminArticleDetailPage({ params }: Props) {
         <form action={rejectArticle.bind(null, article.id, "Rejected from CMS")}>
           <button className="border border-line bg-paper px-3 py-1.5">Reject</button>
         </form>
+        <form action={runAiAssist.bind(null, article.id, "enrich")}>
+          <button className="border border-line bg-paper px-3 py-1.5">Enrich briefing</button>
+        </form>
         <form action={runAiAssist.bind(null, article.id, "seo")}>
           <button className="border border-line bg-paper px-3 py-1.5">AI SEO</button>
         </form>
         <form action={runAiAssist.bind(null, article.id, "factcheck")}>
           <button className="border border-line bg-paper px-3 py-1.5">AI fact-check</button>
         </form>
+        {article.editorialStatus === "PUBLISHED" && (
+          <form action={regenerateSocialForArticle.bind(null, article.id)}>
+            <button className="border border-line bg-paper px-3 py-1.5">Regen social drafts</button>
+          </form>
+        )}
       </div>
 
       <div className="border border-line bg-paper p-5 prose-article text-base"

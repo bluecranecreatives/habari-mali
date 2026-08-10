@@ -1,108 +1,67 @@
 import { prisma } from "@/lib/db";
 import { fingerprintTitle, hashUrl, createDraftFromSource } from "@/lib/editorial/workflow";
 import { getAIService } from "@/lib/ai";
+import { getNewsApiConfig } from "@/lib/news/config";
+import { resolveNewsProvider } from "@/lib/news/providers";
+import type { NewsProvider, RawNewsItem } from "@/lib/news/types";
 
-export type RawNewsItem = {
-  externalId?: string;
-  title: string;
-  description?: string;
-  url: string;
-  imageUrl?: string;
-  publishedAt?: string;
-  sourceName: string;
-};
-
-export interface NewsProvider {
-  fetchHealthNews(query?: string): Promise<RawNewsItem[]>;
-}
-
-export class NewsAPIProvider implements NewsProvider {
-  constructor(private apiKey: string) {}
-
-  async fetchHealthNews(query = "health OR healthcare OR medicine") {
-    const url = new URL("https://newsapi.org/v2/everything");
-    url.searchParams.set("q", query);
-    url.searchParams.set("language", "en");
-    url.searchParams.set("sortBy", "publishedAt");
-    url.searchParams.set("pageSize", "20");
-    const res = await fetch(url.toString(), {
-      headers: { "X-Api-Key": this.apiKey },
-      next: { revalidate: 0 },
-    });
-    if (!res.ok) {
-      throw new Error(`NewsAPI error: ${res.status}`);
-    }
-    const data = (await res.json()) as {
-      articles?: {
-        title?: string;
-        description?: string;
-        url?: string;
-        urlToImage?: string;
-        publishedAt?: string;
-        source?: { name?: string };
-      }[];
-    };
-    return (data.articles || [])
-      .filter((a) => a.title && a.url)
-      .map((a) => ({
-        title: a.title!,
-        description: a.description || undefined,
-        url: a.url!,
-        imageUrl: a.urlToImage || undefined,
-        publishedAt: a.publishedAt,
-        sourceName: a.source?.name || "NewsAPI",
-        externalId: a.url,
-      }));
-  }
-}
-
-/** Demo/stub feed when NEWS_API_KEY is unset — clearly synthetic */
-export class StubNewsProvider implements NewsProvider {
-  async fetchHealthNews() {
-    const now = new Date().toISOString();
-    return [
-      {
-        title: "Stub feed: Global vaccine supply chain resilience report",
-        description:
-          "Illustrative feed item used when NEWS_API_KEY is not configured. Not live news.",
-        url: `https://example.com/stub-news/vaccine-supply-${Date.now()}`,
-        publishedAt: now,
-        sourceName: "MedInsight Stub Feed",
-      },
-      {
-        title: "Stub feed: Digital health interoperability standards update",
-        description: "Placeholder item for local pipeline testing.",
-        url: `https://example.com/stub-news/interop-${Date.now()}`,
-        publishedAt: now,
-        sourceName: "MedInsight Stub Feed",
-      },
-    ];
-  }
-}
-
-export function getNewsProvider(): NewsProvider {
-  const key = process.env.NEWS_API_KEY;
-  if (key) return new NewsAPIProvider(key);
-  return new StubNewsProvider();
-}
+export type { NewsProvider, RawNewsItem };
 
 export async function runIngestionPipeline() {
-  const provider = getNewsProvider();
-  const items = await provider.fetchHealthNews();
-  const ai = getAIService();
+  const config = await getNewsApiConfig();
+  if (!config.enabled) {
+    await prisma.scheduledJob.updateMany({
+      where: { name: "ingest" },
+      data: { lastRunAt: new Date(), lastStatus: "skipped:disabled-by-admin" },
+    });
+    return { imported: 0, drafts: 0, totalFetched: 0, skipped: true as const, reason: "disabled" };
+  }
+
+  const resolved = resolveNewsProvider(config);
+  const items = await resolved.provider.fetchHealthNews(config.query);
+  const ai = await getAIService();
   let imported = 0;
   let drafts = 0;
 
-  let source = await prisma.source.findUnique({ where: { slug: "newsapi" } });
+  let source = await prisma.source.findUnique({ where: { slug: resolved.slug } });
   if (!source) {
     source = await prisma.source.create({
       data: {
-        name: process.env.NEWS_API_KEY ? "NewsAPI" : "Stub Feed",
-        slug: "newsapi",
-        apiProvider: process.env.NEWS_API_KEY ? "newsapi" : "stub",
-        credibility: process.env.NEWS_API_KEY ? 70 : 40,
+        name: resolved.label,
+        slug: resolved.slug,
+        apiProvider: config.provider,
+        credibility: resolved.credibility,
+        isApproved: true,
+        notes: "Managed via Admin → Sources / API controls",
       },
     });
+  } else {
+    source = await prisma.source.update({
+      where: { id: source.id },
+      data: {
+        name: resolved.label,
+        credibility: Math.max(source.credibility, resolved.credibility),
+        apiProvider: config.provider,
+        isApproved: true,
+      },
+    });
+  }
+
+  if (source.credibility < config.minCredibility || !source.isApproved) {
+    await prisma.scheduledJob.updateMany({
+      where: { name: "ingest" },
+      data: {
+        lastRunAt: new Date(),
+        lastStatus: `skipped:credibility=${source.credibility}<${config.minCredibility}`,
+      },
+    });
+    return {
+      imported: 0,
+      drafts: 0,
+      totalFetched: items.length,
+      skipped: true as const,
+      reason: "credibility",
+    };
   }
 
   const author =
@@ -116,7 +75,7 @@ export async function runIngestionPipeline() {
     select: { id: true, title: true },
   });
 
-  for (const item of items) {
+  for (const item of items.slice(0, config.maxArticles)) {
     const urlHash = hashUrl(item.url);
     const existing = await prisma.sourceArticle.findUnique({ where: { urlHash } });
     if (existing) continue;
@@ -150,6 +109,7 @@ export async function runIngestionPipeline() {
         publishedAt: item.publishedAt ? new Date(item.publishedAt) : new Date(),
         rawPayload: JSON.stringify({
           attributionOnly: true,
+          provider: config.provider,
           note: "Metadata stored; full article body not scraped/republished",
         }),
         storyClusterId: cluster.id,
@@ -157,7 +117,7 @@ export async function runIngestionPipeline() {
     });
     imported += 1;
 
-    if (dup.isDuplicate) continue;
+    if (dup.isDuplicate || !config.autoDraft) continue;
 
     await createDraftFromSource({
       sourceArticleId: sourceArticle.id,
@@ -168,8 +128,17 @@ export async function runIngestionPipeline() {
 
   await prisma.scheduledJob.updateMany({
     where: { name: "ingest" },
-    data: { lastRunAt: new Date(), lastStatus: `ok:imported=${imported},drafts=${drafts}` },
+    data: {
+      lastRunAt: new Date(),
+      lastStatus: `ok:provider=${config.provider},imported=${imported},drafts=${drafts}`,
+    },
   });
 
-  return { imported, drafts, totalFetched: items.length };
+  return {
+    imported,
+    drafts,
+    totalFetched: items.length,
+    provider: config.provider,
+    skipped: false as const,
+  };
 }

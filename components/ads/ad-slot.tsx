@@ -1,5 +1,8 @@
 import { getAdProvider, type AdSlot } from "@/lib/ads/provider";
 import { adsGloballyEnabled, getActiveAdForPlacement } from "@/lib/ads/inventory";
+import { getAdSenseConfig } from "@/lib/ads/adsense-config";
+import { AdTracker } from "@/components/ads/ad-tracker";
+import { AdSenseUnit } from "@/components/ads/adsense";
 
 export async function AdSlot({
   placement,
@@ -13,54 +16,61 @@ export async function AdSlot({
 
   const direct = await getActiveAdForPlacement(placement);
   if (direct) {
+    const creative = direct.htmlSnippet ? (
+      <div dangerouslySetInnerHTML={{ __html: direct.htmlSnippet }} />
+    ) : direct.imageUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={direct.imageUrl} alt={direct.name} className="mx-auto max-h-28 object-contain" />
+    ) : (
+      <div className="block text-center text-sm text-teal-deep underline">{direct.name}</div>
+    );
+
     return (
       <aside
         className={`border border-line bg-paper-deep/30 p-3 ${className}`}
         data-ad-placement={placement}
+        data-ad-id={direct.id}
         aria-label="Advertisement"
       >
         <div className="text-[0.6rem] uppercase tracking-[0.16em] text-muted mb-2">Advertisement</div>
-        {direct.htmlSnippet ? (
-          <div dangerouslySetInnerHTML={{ __html: direct.htmlSnippet }} />
-        ) : direct.imageUrl ? (
-          <a href={direct.targetUrl || "#"} rel="sponsored noopener noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={direct.imageUrl} alt={direct.name} className="mx-auto max-h-28 object-contain" />
-          </a>
-        ) : (
-          <a
-            href={direct.targetUrl || "#"}
-            rel="sponsored noopener noreferrer"
-            className="block text-center text-sm text-teal-deep underline"
-          >
-            {direct.name}
-          </a>
-        )}
+        <AdTracker adId={direct.id} targetUrl={direct.targetUrl}>
+          {creative}
+        </AdTracker>
+      </aside>
+    );
+  }
+
+  const adsense = await getAdSenseConfig();
+  const slotId = adsense.slots[placement];
+  if (adsense.enabled && slotId) {
+    return (
+      <aside className={`min-h-[90px] ${className}`} aria-label="Advertisement">
+        <div className="text-[0.6rem] uppercase tracking-[0.16em] text-muted mb-2 text-center">
+          Advertisement
+        </div>
+        <AdSenseUnit clientId={adsense.clientId} slotId={slotId} />
       </aside>
     );
   }
 
   const ads = getAdProvider();
-  if (!ads.isEnabled()) {
+  if (ads.isEnabled() && ads.getClientId()) {
+    // Client configured but no per-slot ID yet — show labeled placeholder for ops
     return (
       <div
         className={`border border-dashed border-line text-[0.65rem] uppercase tracking-widest text-muted flex items-center justify-center py-6 ${className}`}
-        aria-hidden
       >
-        Ad slot · {placement.replace("_", " ")}
+        AdSense ready · set slot ID for {placement.replace("_", " ")} in Admin → Ads
       </div>
     );
   }
 
   return (
-    <div className={`min-h-[90px] flex items-center justify-center bg-paper-deep/40 ${className}`}>
-      <ins
-        className="adsbygoogle"
-        style={{ display: "block" }}
-        data-ad-client={ads.getClientId() || undefined}
-        data-ad-slot={placement}
-        data-ad-format="auto"
-      />
+    <div
+      className={`border border-dashed border-line text-[0.65rem] uppercase tracking-widest text-muted flex items-center justify-center py-6 ${className}`}
+      aria-hidden
+    >
+      Ad slot · {placement.replace("_", " ")}
     </div>
   );
 }

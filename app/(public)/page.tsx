@@ -16,7 +16,7 @@ async function published(where: Record<string, unknown> = {}, take = 6) {
 }
 
 export default async function HomePage() {
-  const [latest, healthcare, research, tech, wellness, business, opinion] = await Promise.all([
+  const [latest, healthcare, research, tech, wellness, business, opinion, blog] = await Promise.all([
     published({}, 8),
     published({ category: { slug: "healthcare" } }, 4),
     published({ category: { slug: "medical-research" } }, 3),
@@ -24,6 +24,15 @@ export default async function HomePage() {
     published({ category: { slug: "wellness" } }, 3),
     published({ category: { slug: "business" } }, 3),
     published({ category: { slug: "opinion" } }, 3),
+    published(
+      {
+        OR: [
+          { category: { slug: "blog" } },
+          { contentType: { in: ["EDUCATIONAL", "EXPLAINER"] } },
+        ],
+      },
+      3,
+    ),
   ]);
 
   const hero = latest[0];
@@ -97,6 +106,7 @@ export default async function HomePage() {
         <Section title="Health technology & AI" href="/category/ai-healthcare" articles={tech} />
         <Section title="Wellness" href="/category/wellness" articles={wellness} />
         <Section title="Business" href="/category/business" articles={business} />
+        <Section title="From the blog" href="/blog" articles={blog} />
         {opinion.length > 0 && (
           <Section title="Opinion" href="/category/opinion" articles={opinion} />
         )}

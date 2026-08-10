@@ -283,6 +283,67 @@ async function main() {
     },
   });
 
+  await prisma.setting.upsert({
+    where: { key: "news.enabled" },
+    update: { value: "true" },
+    create: { key: "news.enabled", value: "true" },
+  });
+  await prisma.setting.upsert({
+    where: { key: "news.provider" },
+    update: { value: "rss" },
+    create: { key: "news.provider", value: "rss" },
+  });
+  await prisma.setting.upsert({
+    where: { key: "news.query" },
+    update: {},
+    create: {
+      key: "news.query",
+      value: "health OR healthcare OR medicine OR public health",
+    },
+  });
+  await prisma.setting.upsert({
+    where: { key: "news.maxArticles" },
+    update: {},
+    create: { key: "news.maxArticles", value: "20" },
+  });
+  await prisma.setting.upsert({
+    where: { key: "news.autoDraft" },
+    update: {},
+    create: { key: "news.autoDraft", value: "true" },
+  });
+  await prisma.setting.upsert({
+    where: { key: "news.rssFeeds" },
+    update: {},
+    create: {
+      key: "news.rssFeeds",
+      value: JSON.stringify([
+        "https://www.theguardian.com/society/health/rss",
+        "https://www.who.int/rss-feeds/news-english.xml",
+        "https://feeds.bbci.co.uk/news/health/rss.xml",
+        "https://www.sciencedaily.com/rss/health_medicine.xml",
+        "https://medicalxpress.com/rss-feed/",
+      ]),
+    },
+  });
+
+  await prisma.source.upsert({
+    where: { slug: "healthcare-rss" },
+    update: {
+      name: "Curated Healthcare RSS",
+      apiProvider: "rss",
+      credibility: 75,
+      isApproved: true,
+    },
+    create: {
+      name: "Curated Healthcare RSS",
+      slug: "healthcare-rss",
+      websiteUrl: "https://medinsight.news",
+      apiProvider: "rss",
+      credibility: 75,
+      notes: "Default free provider — WHO, NIH, Guardian Health, ScienceDaily, MedicalXpress",
+    },
+  });
+
   console.log("Seed complete. Admin: admin@medinsight.news / admin123!");
 }
 

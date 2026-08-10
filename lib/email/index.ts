@@ -1,9 +1,13 @@
-export interface EmailProvider {
-  send(opts: { to: string; subject: string; html: string }): Promise<{ ok: boolean; id?: string; error?: string }>;
-}
+import type { EmailProvider } from "@/lib/email/types";
+import { getEnabledByDriver, getPrimaryIntegration } from "@/lib/integrations/store";
+
+export type { EmailProvider } from "@/lib/email/types";
 
 class ResendProvider implements EmailProvider {
-  constructor(private apiKey: string, private from: string) {}
+  constructor(
+    private apiKey: string,
+    private from: string,
+  ) {}
   async send(opts: { to: string; subject: string; html: string }) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -33,7 +37,18 @@ class StubEmailProvider implements EmailProvider {
   }
 }
 
-export function getEmailProvider(): EmailProvider {
+export async function getEmailProvider(): Promise<EmailProvider> {
+  const fromDb =
+    (await getEnabledByDriver("email", "resend")) ||
+    (await getPrimaryIntegration("email"));
+
+  if (fromDb?.driver === "resend" && fromDb.secrets.apiKey) {
+    return new ResendProvider(
+      fromDb.secrets.apiKey,
+      fromDb.config.from || process.env.EMAIL_FROM || "editorial@medinsight.news",
+    );
+  }
+
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || "editorial@medinsight.news";
   if (key) return new ResendProvider(key, from);

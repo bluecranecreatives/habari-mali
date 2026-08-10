@@ -6,6 +6,10 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import { MedicalDisclaimer, TrustMeta } from "@/components/editorial/trust";
 import { ArticleCard } from "@/components/editorial/article-card";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
+import {
+  ContinueOnMedInsight,
+  SyndicatedBriefBanner,
+} from "@/components/editorial/continue-reading";
 import { articleSchema, breadcrumbSchema, JsonLd } from "@/lib/seo/schema";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -48,19 +52,34 @@ export default async function ArticlePage({ params }: Props) {
   });
   if (!article || article.editorialStatus !== "PUBLISHED") notFound();
 
-  const related =
+  const relatedLinked =
     article.relatedFrom.length > 0
       ? article.relatedFrom.map((r) => r.to)
-      : await prisma.article.findMany({
-          where: {
-            editorialStatus: "PUBLISHED",
-            categoryId: article.categoryId,
-            NOT: { id: article.id },
-          },
-          include: { category: true, author: true },
-          take: 3,
-          orderBy: { publishedAt: "desc" },
-        });
+      : [];
+
+  const relatedFallback = await prisma.article.findMany({
+    where: {
+      editorialStatus: "PUBLISHED",
+      NOT: { id: article.id },
+      OR: [
+        { isSyndicated: false },
+        { category: { slug: { in: ["blog", "explainers", "opinion", article.category.slug] } } },
+        { contentType: { in: ["EDUCATIONAL", "EXPLAINER", "OPINION"] } },
+        { categoryId: article.categoryId },
+      ],
+    },
+    include: { category: true, author: true },
+    orderBy: [{ isSyndicated: "asc" }, { publishedAt: "desc" }],
+    take: 6,
+  });
+
+  const relatedMap = new Map<string, (typeof relatedFallback)[number]>();
+  for (const a of [...relatedLinked, ...relatedFallback]) {
+    relatedMap.set(a.id, a as (typeof relatedFallback)[number]);
+  }
+  const related = Array.from(relatedMap.values()).slice(0, 6);
+  const continueReading = related.slice(0, 4);
+  const relatedCards = related.slice(0, 3);
 
   const safeBody = sanitizeHtml(article.body, {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h2", "h3"]),
@@ -125,9 +144,36 @@ export default async function ArticlePage({ params }: Props) {
 
         {article.medicalDisclaimerRequired && <MedicalDisclaimer />}
 
+        {article.isSyndicated && (
+          <SyndicatedBriefBanner
+            sourceName={article.sourceName}
+            sourceUrl={article.originalSourceUrl}
+          />
+        )}
+
         <div className="prose-article" dangerouslySetInnerHTML={{ __html: safeBody }} />
 
+        {article.isSyndicated && article.originalSourceUrl && (
+          <div className="my-8 flex flex-wrap gap-3">
+            <a
+              href={article.originalSourceUrl}
+              rel="noopener noreferrer"
+              className="bg-teal text-paper px-4 py-2 text-xs uppercase tracking-wider hover:bg-teal-deep"
+            >
+              Read full original source
+            </a>
+            <a
+              href="/blog"
+              className="border border-line px-4 py-2 text-xs uppercase tracking-wider hover:border-teal"
+            >
+              More MedInsight analysis
+            </a>
+          </div>
+        )}
+
         <AdSlot placement="IN_ARTICLE" className="my-8" />
+
+        <ContinueOnMedInsight articles={continueReading} />
 
         {article.citations.length > 0 && (
           <section className="mt-10">
@@ -178,13 +224,13 @@ export default async function ArticlePage({ params }: Props) {
         )}
       </article>
 
-      {related.length > 0 && (
+      {relatedCards.length > 0 && (
         <section className="mt-14">
           <h2 className="font-[family-name:var(--font-display)] text-3xl border-b border-line pb-2 mb-6">
             Related
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
-            {related.map((a) => (
+            {relatedCards.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
           </div>

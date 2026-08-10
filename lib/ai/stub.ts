@@ -59,16 +59,38 @@ export class StubProvider implements AIService {
     tone?: string;
   }) {
     const title = input.headline.replace(/\s+/g, " ").trim();
-    const subtitle = `Briefing based on publicly reported developments. Original source: ${input.sourceUrl}`;
-    const body = `<p>${input.sourceSummary || "A developing story in healthcare and related policy."}</p>
-<p>This MedInsight briefing summarizes publicly available reporting. It is not medical advice and does not reproduce full copyrighted articles.</p>
-<p>Readers should consult primary sources and qualified professionals for clinical decisions.</p>
-<p><a href="${input.sourceUrl}" rel="noopener noreferrer">Read the original source</a></p>`;
+    const summary =
+      input.sourceSummary?.replace(/\s+/g, " ").trim() ||
+      "A developing story in healthcare and related policy.";
+    const subtitle = "MedInsight briefing: what happened, why it matters, and what to watch next.";
+    const host = (() => {
+      try {
+        return new URL(input.sourceUrl).hostname.replace(/^www\./, "");
+      } catch {
+        return "the original publisher";
+      }
+    })();
+
+    const body = `<p><strong>What happened.</strong> ${summary}</p>
+<h2>Why it matters</h2>
+<p>This development sits at the intersection of healthcare delivery, policy, and public understanding. For international readers, the practical questions are who is affected, what decisions may follow, and how reliable the early reporting is.</p>
+<h2>Context</h2>
+<p>MedInsight is summarizing publicly available reporting from ${host}. We do not republish the full copyrighted article. Instead we provide an original briefing so you can understand the stakes quickly, then continue with primary reporting if you need the complete account.</p>
+<ul>
+<li>Confirm whether the story is based on official statements, peer-reviewed evidence, or early claims.</li>
+<li>Separate policy or business implications from clinical advice — this briefing is news/education, not medical advice.</li>
+<li>Watch for follow-up documents, regulator responses, or corrected figures.</li>
+</ul>
+<h2>What to watch next</h2>
+<p>Look for clarifying statements from institutions named in the reporting, data releases, and whether independent experts corroborate or challenge the initial framing.</p>
+<p class="mi-source-cta"><a href="${input.sourceUrl}" rel="noopener noreferrer">Read the full original story on ${host}</a> — then return here for related MedInsight analysis and explainers.</p>
+<p><em>This MedInsight briefing is original editorial synthesis with attribution. It is not a copy of the source article and is not medical advice.</em></p>`;
+
     return {
       title,
       subtitle,
       body,
-      excerpt: subtitle.slice(0, 180),
+      excerpt: summary.slice(0, 180),
     };
   }
 
@@ -195,5 +217,35 @@ export class StubProvider implements AIService {
         a: "No. MedInsight publishes news and educational information, not personalized medical advice.",
       },
     ];
+  }
+
+  async generateSocialCampaign(input: {
+    brief: string;
+    linkUrl?: string;
+    platforms?: SocialPlatform[];
+  }) {
+    const platforms = input.platforms || [
+      "LINKEDIN",
+      "FACEBOOK",
+      "INSTAGRAM",
+      "X",
+      "WHATSAPP",
+      "TELEGRAM",
+    ];
+    const title = input.brief.split(/[.!\n]/)[0]?.trim().slice(0, 90) || "MedInsight update";
+    const excerpt = input.brief.slice(0, 220);
+    const url = input.linkUrl || "https://medinsight.news";
+    const variants: { platform: SocialPlatform; content: string }[] = [];
+    for (const platform of platforms) {
+      variants.push({
+        platform,
+        content: await this.generateSocialPost({ title, excerpt, url, platform }),
+      });
+    }
+    return {
+      title,
+      imagePrompt: `Editorial healthcare photography, clean and trustworthy, related to: ${title}. No text overlay, no logos, photorealistic.`,
+      variants,
+    };
   }
 }

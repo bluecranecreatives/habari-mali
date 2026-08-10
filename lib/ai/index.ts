@@ -1,91 +1,106 @@
 import type { AIService } from "@/lib/ai/types";
 import { StubProvider } from "@/lib/ai/stub";
+import { AnthropicProvider, GeminiProvider, OpenAIProvider } from "@/lib/ai/providers";
+import {
+  getEnabledByDriver,
+  getIntegrationBySlug,
+  getPrimaryIntegration,
+  listIntegrations,
+} from "@/lib/integrations/store";
 
-class OpenAIProvider implements AIService {
-  private stub = new StubProvider();
-  private apiKey: string;
-  private model: string;
-
-  constructor(apiKey: string, model: string) {
-    this.apiKey = apiKey;
-    this.model = model;
-  }
-
-  private async chat(system: string, user: string): Promise<string | null> {
-    try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: this.model,
-          temperature: 0.4,
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content: user },
-          ],
-        }),
-      });
-      if (!res.ok) return null;
-      const data = (await res.json()) as {
-        choices?: { message?: { content?: string } }[];
-      };
-      return data.choices?.[0]?.message?.content ?? null;
-    } catch {
+function buildFromDriver(driver: string, apiKey: string, model?: string): AIService | null {
+  if (!apiKey) return null;
+  switch (driver) {
+    case "openai":
+      return new OpenAIProvider(apiKey, model || process.env.AI_MODEL || "gpt-4o-mini");
+    case "anthropic":
+      return new AnthropicProvider(apiKey, model || "claude-3-5-sonnet-latest");
+    case "gemini":
+      return new GeminiProvider(apiKey, model || "gemini-1.5-flash");
+    default:
       return null;
-    }
   }
-
-  async generateArticle(input: {
-    headline: string;
-    sourceSummary: string;
-    sourceUrl: string;
-    tone?: string;
-  }) {
-    const content = await this.chat(
-      "You are a healthcare newsroom assistant. Write an ORIGINAL brief (not a copy). No medical advice. Cite the source URL. Return JSON: title, subtitle, body (HTML paragraphs), excerpt.",
-      JSON.stringify(input),
-    );
-    if (!content) return this.stub.generateArticle(input);
-    try {
-      const parsed = JSON.parse(content.replace(/```json|```/g, "").trim());
-      return {
-        title: parsed.title ?? input.headline,
-        subtitle: parsed.subtitle ?? "",
-        body: parsed.body ?? `<p>${input.sourceSummary}</p>`,
-        excerpt: parsed.excerpt ?? input.sourceSummary.slice(0, 180),
-      };
-    } catch {
-      return this.stub.generateArticle(input);
-    }
-  }
-
-  summarizeArticle = (text: string) => this.stub.summarizeArticle(text);
-  classifyArticle = (input: { title: string; description?: string }) =>
-    this.stub.classifyArticle(input);
-  generateSEO = (input: { title: string; body: string }) => this.stub.generateSEO(input);
-  generateSocialPost = (
-    input: Parameters<AIService["generateSocialPost"]>[0],
-  ) => this.stub.generateSocialPost(input);
-  detectDuplicate = (input: Parameters<AIService["detectDuplicate"]>[0]) =>
-    this.stub.detectDuplicate(input);
-  factCheckClaims = (text: string) => this.stub.factCheckClaims(text);
-  generateNewsletter = (input: Parameters<AIService["generateNewsletter"]>[0]) =>
-    this.stub.generateNewsletter(input);
-  generateTags = (input: { title: string; body: string }) => this.stub.generateTags(input);
-  generateRelatedContent = (input: { title: string; categorySlug: string }) =>
-    this.stub.generateRelatedContent(input);
-  suggestOutline = (topic: string) => this.stub.suggestOutline(topic);
-  generateFAQ = (input: { title: string; body: string }) => this.stub.generateFAQ(input);
 }
 
-export function getAIService(): AIService {
-  const provider = (process.env.AI_PROVIDER || "stub").toLowerCase();
-  const key = process.env.OPENAI_API_KEY;
-  if (provider === "openai" && key) {
-    return new OpenAIProvider(key, process.env.AI_MODEL || "gpt-4o-mini");
+/** Resolve AI by integration slug, driver, primary, or env fallback. */
+export async function getAIService(preferredSlug?: string | null): Promise<AIService> {
+  if (preferredSlug && preferredSlug !== "stub" && preferredSlug !== "auto") {
+    const row = await getIntegrationBySlug(preferredSlug);
+    if (row?.isEnabled && row.category === "ai") {
+      const built = buildFromDriver(row.driver, row.secrets.apiKey || "", row.config.model);
+      if (built) return built;
+    }
+    const byDriver = await getEnabledByDriver("ai", preferredSlug);
+    if (byDriver) {
+      const built = buildFromDriver(
+        byDriver.driver,
+        byDriver.secrets.apiKey || "",
+        byDriver.config.model,
+      );
+      if (built) return built;
+    }
   }
+
+  const primary = await getPrimaryIntegration("ai");
+  if (primary?.isEnabled) {
+    const built = buildFromDriver(
+      primary.driver,
+      primary.secrets.apiKey || "",
+      primary.config.model,
+    );
+    if (built) return built;
+  }
+
+  for (const driver of ["openai", "anthropic", "gemini"] as const) {
+    const row = await getEnabledByDriver("ai", driver);
+    if (row?.secrets.apiKey) {
+      const built = buildFromDriver(row.driver, row.secrets.apiKey, row.config.model);
+      if (built) return built;
+    }
+  }
+
+  const provider = (process.env.AI_PROVIDER || "stub").toLowerCase();
+  if (provider === "openai" && process.env.OPENAI_API_KEY) {
+    return new OpenAIProvider(process.env.OPENAI_API_KEY, process.env.AI_MODEL || "gpt-4o-mini");
+  }
+  if (provider === "anthropic" && process.env.ANTHROPIC_API_KEY) {
+    return new AnthropicProvider(
+      process.env.ANTHROPIC_API_KEY,
+      process.env.AI_MODEL || "claude-3-5-sonnet-latest",
+    );
+  }
+  if (provider === "gemini" && process.env.GEMINI_API_KEY) {
+    return new GeminiProvider(
+      process.env.GEMINI_API_KEY,
+      process.env.AI_MODEL || "gemini-1.5-flash",
+    );
+  }
+
   return new StubProvider();
+}
+
+export async function listAIProviderOptions() {
+  const rows = await listIntegrations("ai");
+  const options = rows
+    .filter((r) => r.isEnabled)
+    .map((r) => ({
+      slug: r.slug,
+      label: `${r.name}${r.isPrimary ? " (primary)" : ""}${r.secrets.apiKey ? "" : " — no key"}`,
+      driver: r.driver,
+      ready: Boolean(r.secrets.apiKey) || r.driver === "stub",
+    }));
+
+  options.push({ slug: "stub", label: "Built-in stub (no API)", driver: "stub", ready: true });
+  options.push({ slug: "auto", label: "Auto (primary / env)", driver: "auto", ready: true });
+  return options;
+}
+
+export async function getAIProviderLabel(): Promise<string> {
+  const primary = await getPrimaryIntegration("ai");
+  if (primary?.isEnabled && (primary.secrets.apiKey || primary.driver === "stub")) {
+    return `${primary.driver} (${primary.name})`;
+  }
+  const env = (process.env.AI_PROVIDER || "stub").toLowerCase();
+  if (env !== "stub") return `${env} (env)`;
+  return "stub";
 }

@@ -7,7 +7,7 @@ International healthcare-first digital news and information platform (`medinsigh
 - Next.js 15 (App Router) + TypeScript + Tailwind CSS
 - PostgreSQL-ready Prisma schema (SQLite for local development)
 - NextAuth credentials + RBAC
-- Provider abstractions: AI, News, Email, Ads, Storage
+- Provider abstractions: AI, News, Email, Ads, Storage, Social — managed via **Admin → Integrations** (add / edit / disable / delete)
 
 ## Quick start
 
@@ -35,6 +35,10 @@ Authorize with `Authorization: Bearer $CRON_SECRET`:
 - `POST /api/cron/autopublish`
 - `POST /api/cron/social`
 - `POST /api/cron/newsletter-draft`
+
+## Content Studio
+
+Admin → **Content Studio**: brief an AI (OpenAI / Anthropic / Gemini / stub), preview Facebook / Instagram / X / LinkedIn / WhatsApp / Telegram, attach open-source or AI images, confirm, then post via Ayrshare (or CMS-only). Manage keys under **Integrations**.
 
 ## Environment
 

@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
-import { getAIService } from "@/lib/ai";
+import { getAIProviderLabel, getAIService } from "@/lib/ai";
 import { ClaimRisk, EditorialStatus } from "@/lib/constants";
 import { readingTimeMinutes, slugify } from "@/lib/utils";
 import { siteUrl } from "@/lib/utils";
@@ -102,24 +102,50 @@ export async function transitionArticle(
 export async function queueSocialDrafts(articleId: string) {
   const article = await prisma.article.findUnique({ where: { id: articleId } });
   if (!article || article.editorialStatus !== EditorialStatus.PUBLISHED) return;
-  const ai = getAIService();
+  const ai = await getAIService();
   const url = siteUrl(`/article/${article.slug}`);
   const platforms = ["LINKEDIN", "FACEBOOK", "INSTAGRAM", "X", "WHATSAPP", "TELEGRAM"] as const;
   for (const platform of platforms) {
+    const existing = await prisma.socialPost.findFirst({
+      where: {
+        articleId,
+        platform,
+        status: { in: ["PENDING_APPROVAL", "APPROVED", "SCHEDULED", "PUBLISHED"] },
+      },
+    });
+    const liveSent =
+      existing?.status === "PUBLISHED" &&
+      existing.externalPostId &&
+      !existing.errorMessage?.includes("CMS only");
+    if (liveSent) continue;
+
     const content = await ai.generateSocialPost({
       title: article.title,
       excerpt: article.excerpt || article.subtitle || "",
       url,
       platform,
     });
-    await prisma.socialPost.create({
-      data: {
-        articleId,
-        platform,
-        content,
-        status: "PENDING_APPROVAL",
-      },
-    });
+    if (existing) {
+      await prisma.socialPost.update({
+        where: { id: existing.id },
+        data: {
+          content,
+          status: "PENDING_APPROVAL",
+          errorMessage: null,
+          publishedAt: null,
+          externalPostId: null,
+        },
+      });
+    } else {
+      await prisma.socialPost.create({
+        data: {
+          articleId,
+          platform,
+          content,
+          status: "PENDING_APPROVAL",
+        },
+      });
+    }
   }
 }
 
@@ -131,7 +157,7 @@ export async function createDraftFromSource(opts: {
     where: { id: opts.sourceArticleId },
     include: { source: true },
   });
-  const ai = getAIService();
+  const ai = await getAIService();
   const classified = await ai.classifyArticle({
     title: sourceArticle.title,
     description: sourceArticle.description || undefined,
@@ -195,7 +221,7 @@ export async function createDraftFromSource(opts: {
     data: {
       articleId: article.id,
       action: "generateArticle",
-      provider: process.env.AI_PROVIDER || "stub",
+      provider: await getAIProviderLabel(),
       model: process.env.AI_MODEL || "stub",
       output: JSON.stringify({ classified, seo, fact }),
       success: true,
@@ -217,5 +243,71 @@ export async function createDraftFromSource(opts: {
     });
   }
 
+  await linkContinueReading(article.id, category.id);
   return applyEditorialGates(article.id);
+}
+
+/** Prefer original MedInsight / blog / explainers so readers stay on-site */
+export async function linkContinueReading(articleId: string, categoryId: string) {
+  const candidates = await prisma.article.findMany({
+    where: {
+      editorialStatus: EditorialStatus.PUBLISHED,
+      NOT: { id: articleId },
+      OR: [
+        { isSyndicated: false },
+        { category: { slug: { in: ["blog", "explainers", "opinion"] } } },
+        { contentType: { in: ["EDUCATIONAL", "EXPLAINER", "OPINION"] } },
+        { categoryId },
+      ],
+    },
+    orderBy: [{ isSyndicated: "asc" }, { publishedAt: "desc" }],
+    take: 6,
+    select: { id: true },
+  });
+
+  for (const c of candidates.slice(0, 4)) {
+    await prisma.articleRelation.upsert({
+      where: { fromId_toId: { fromId: articleId, toId: c.id } },
+      update: {},
+      create: { fromId: articleId, toId: c.id },
+    });
+  }
+}
+
+export async function regenerateRicherBrief(articleId: string) {
+  const article = await prisma.article.findUniqueOrThrow({
+    where: { id: articleId },
+    include: { sourceArticle: { include: { source: true } }, category: true },
+  });
+  if (!article.originalSourceUrl && !article.sourceArticle) {
+    throw new Error("Article has no source URL to brief from");
+  }
+  const ai = await getAIService();
+  const generated = await ai.generateArticle({
+    headline: article.title,
+    sourceSummary: article.excerpt || article.subtitle || article.title,
+    sourceUrl: article.originalSourceUrl || article.sourceArticle!.url,
+  });
+  const plain = generated.body.replace(/<[^>]+>/g, " ");
+  await prisma.article.update({
+    where: { id: articleId },
+    data: {
+      subtitle: generated.subtitle,
+      body: generated.body,
+      excerpt: generated.excerpt,
+      readingTimeMinutes: readingTimeMinutes(plain),
+      searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),
+      aiAssisted: true,
+    },
+  });
+  await prisma.articleVersion.create({
+    data: {
+      articleId,
+      title: article.title,
+      body: article.body,
+      note: "Pre-enrichment snapshot before richer briefing regenerate",
+    },
+  });
+  await linkContinueReading(articleId, article.categoryId);
+  return articleId;
 }

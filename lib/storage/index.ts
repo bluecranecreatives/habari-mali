@@ -1,3 +1,7 @@
+import { mkdir, writeFile } from "fs/promises";
+import path from "path";
+import { randomBytes } from "crypto";
+
 export interface StorageProvider {
   upload(file: {
     filename: string;
@@ -6,26 +10,81 @@ export interface StorageProvider {
   }): Promise<{ url: string }>;
 }
 
+function safeName(filename: string) {
+  const base = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+  return `${Date.now()}-${randomBytes(4).toString("hex")}-${base}`;
+}
+
 class LocalStorageProvider implements StorageProvider {
   async upload(file: { filename: string; mimeType: string; bytes: Buffer }) {
-    // Production should write under public/uploads with virus scanning & auth.
-    const safe = file.filename.replace(/[^a-zA-Z0-9._-]/g, "_");
-    return { url: `/uploads/${Date.now()}-${safe}` };
+    const name = safeName(file.filename);
+    const dir = path.join(process.cwd(), "public", "uploads", "media");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, name), file.bytes);
+    return { url: `/uploads/media/${name}` };
   }
 }
 
 class S3StorageProvider implements StorageProvider {
+  constructor(
+    private bucket: string,
+    private region: string,
+    private accessKeyId: string,
+    private secretAccessKey: string,
+    private endpoint?: string,
+  ) {}
+
   async upload(file: { filename: string; mimeType: string; bytes: Buffer }) {
-    void file;
-    throw new Error(
-      "S3 storage not configured. Set S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_REGION.",
-    );
+    const key = `media/${safeName(file.filename)}`;
+    try {
+      const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+      const client = new S3Client({
+        region: this.region,
+        credentials: {
+          accessKeyId: this.accessKeyId,
+          secretAccessKey: this.secretAccessKey,
+        },
+        ...(this.endpoint
+          ? { endpoint: this.endpoint, forcePathStyle: true }
+          : {}),
+      });
+      await client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Body: file.bytes,
+          ContentType: file.mimeType,
+        }),
+      );
+      if (this.endpoint) {
+        return { url: `${this.endpoint.replace(/\/$/, "")}/${this.bucket}/${key}` };
+      }
+      return { url: `https://${this.bucket}.s3.${this.region}.amazonaws.com/${key}` };
+    } catch (e) {
+      if (e instanceof Error && /Cannot find module|MODULE_NOT_FOUND/i.test(e.message)) {
+        throw new Error(
+          "S3 storage requires @aws-sdk/client-s3. Run: npm install @aws-sdk/client-s3",
+        );
+      }
+      throw e;
+    }
   }
 }
 
 export function getStorageProvider(): StorageProvider {
-  if (process.env.STORAGE_PROVIDER === "s3" && process.env.S3_BUCKET) {
-    return new S3StorageProvider();
+  if (
+    process.env.STORAGE_PROVIDER === "s3" &&
+    process.env.S3_BUCKET &&
+    process.env.S3_ACCESS_KEY_ID &&
+    process.env.S3_SECRET_ACCESS_KEY
+  ) {
+    return new S3StorageProvider(
+      process.env.S3_BUCKET,
+      process.env.S3_REGION || "us-east-1",
+      process.env.S3_ACCESS_KEY_ID,
+      process.env.S3_SECRET_ACCESS_KEY,
+      process.env.S3_ENDPOINT || undefined,
+    );
   }
   return new LocalStorageProvider();
 }

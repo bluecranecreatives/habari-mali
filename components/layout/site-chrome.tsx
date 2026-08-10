@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 
 const staticLinks = [
   { href: "/news", label: "News" },
+  { href: "/blog", label: "Blog" },
   { href: "/category/healthcare", label: "Healthcare" },
   { href: "/category/medical-research", label: "Research" },
   { href: "/category/ai-healthcare", label: "AI & Health" },
@@ -16,18 +17,22 @@ export async function SiteHeader() {
   let categories: { slug: string; name: string }[] = [];
   try {
     categories = await prisma.category.findMany({
-      where: { parentId: null },
+      where: { parentId: null, slug: { not: "blog" } },
       orderBy: { sortOrder: "asc" },
-      take: 8,
+      take: 6,
       select: { slug: true, name: true },
     });
   } catch {
     categories = [];
   }
 
-  const nav = categories.length
-    ? categories.slice(0, 7).map((c) => ({ href: `/category/${c.slug}`, label: c.name }))
-    : staticLinks;
+  const nav = [
+    { href: "/news", label: "News" },
+    { href: "/blog", label: "Blog" },
+    ...(categories.length
+      ? categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))
+      : staticLinks.filter((l) => l.href !== "/news" && l.href !== "/blog")),
+  ];
 
   return (
     <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
@@ -87,6 +92,7 @@ export function SiteFooter() {
           <div className="eyebrow text-paper/60">Sections</div>
           <ul className="mt-3 space-y-2 text-sm text-paper/85">
             <li><Link href="/news">News</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
             <li><Link href="/category/healthcare">Healthcare</Link></li>
             <li><Link href="/category/medical-research">Research</Link></li>
             <li><Link href="/directory">Directory</Link></li>
