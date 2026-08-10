@@ -5,6 +5,9 @@ import { ArticleCard } from "@/components/editorial/article-card";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
+import { LocationPicker } from "@/components/geo/location-picker";
+import { getReaderLocation } from "@/lib/geo/location";
+import { findPublishedArticles } from "@/lib/geo/query";
 import { readingTimeMinutes, slugify } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -95,19 +98,19 @@ async function ensureStarterPosts(blogCategoryId: string) {
 export default async function BlogPage() {
   const blog = await ensureBlogCategory();
   await ensureStarterPosts(blog.id);
+  const loc = await getReaderLocation();
 
-  const posts = await prisma.article.findMany({
+  const posts = await findPublishedArticles({
+    take: 24,
+    preferLocal: true,
+    location: loc,
     where: {
-      editorialStatus: "PUBLISHED",
       OR: [
         { categoryId: blog.id },
         { category: { slug: "explainers" } },
         { contentType: { in: ["EDUCATIONAL", "EXPLAINER"] } },
       ],
     },
-    include: { author: true, category: true },
-    orderBy: { publishedAt: "desc" },
-    take: 24,
   });
 
   const featured = posts[0];
@@ -118,14 +121,21 @@ export default async function BlogPage() {
       <AnalyticsBeacon path="/blog" />
       <div className="border-b border-line bg-ink text-paper">
         <div className="container-site py-10 md:py-14">
-          <div className="eyebrow text-paper/55">From the newsroom</div>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-5xl md:text-6xl tracking-tight">
-            Blog
-          </h1>
-          <p className="mt-4 max-w-2xl text-paper/75 leading-relaxed">
-            Deeper explainers and analysis—same CMS, same editors, same standards as our daily
-            healthcare coverage. Not a separate blogging platform.
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="eyebrow text-paper/55">From the newsroom</div>
+              <h1 className="mt-3 font-[family-name:var(--font-display)] text-5xl md:text-6xl tracking-tight">
+                Blog
+              </h1>
+              <p className="mt-4 max-w-2xl text-paper/75 leading-relaxed">
+                Deeper explainers and analysis—international and local editions under the same
+                editorial standards.
+              </p>
+            </div>
+            <div className="bg-paper text-ink">
+              <LocationPicker currentLabel={loc.label} />
+            </div>
+          </div>
         </div>
       </div>
 

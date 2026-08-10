@@ -124,6 +124,16 @@ model Article {
   subcategory               Category?          @relation("ArticleSubcategory", fields: [subcategoryId], references: [id])
   editorialStatus           String             @default("DRAFT")
   contentType               String             @default("NEWS")
+  /// GLOBAL | INTERNATIONAL | REGIONAL | NATIONAL | LOCAL
+  audienceScope             String             @default("GLOBAL")
+  /// JSON string array of ISO country codes, e.g. ["US","KE"]
+  targetCountriesJson       String             @default("[]")
+  /// JSON string array of region slugs, e.g. ["east-africa","eu"]
+  targetRegionsJson         String             @default("[]")
+  /// JSON string array of city labels (optional local targeting)
+  targetCitiesJson          String             @default("[]")
+  /// Human label shown on cards, e.g. "Kenya" or "East Africa"
+  localeLabel               String?
   publishedAt               DateTime?
   updatedAt                 DateTime           @updatedAt
   createdAt                 DateTime           @default(now())
@@ -164,6 +174,7 @@ model Article {
   @@index([categoryId])
   @@index([authorId])
   @@index([publishedAt])
+  @@index([audienceScope, publishedAt])
 }
 
 model ArticleRelation {

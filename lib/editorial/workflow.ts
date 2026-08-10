@@ -195,6 +195,8 @@ export async function createDraftFromSource(opts: {
       sourceName: sourceArticle.source.name,
       originalSourceUrl: sourceArticle.url,
       isSyndicated: true,
+      audienceScope: "INTERNATIONAL",
+      localeLabel: "International",
       aiAssisted: true,
       medicalDisclaimerRequired: category.isHealthcare,
       claimRisk: classified.claimRisk,

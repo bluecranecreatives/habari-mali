@@ -51,6 +51,50 @@ export default async function AdminArticlesPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
+        <div className="grid md:grid-cols-2 gap-3">
+          <label className="text-sm">
+            Audience targeting
+            <select name="audienceScope" defaultValue="GLOBAL" className="mt-1 w-full border border-line px-3 py-2">
+              <option value="GLOBAL">Global — everyone</option>
+              <option value="INTERNATIONAL">International desk</option>
+              <option value="REGIONAL">Regional</option>
+              <option value="NATIONAL">National</option>
+              <option value="LOCAL">Local</option>
+            </select>
+          </label>
+          <label className="text-sm">
+            Locale label
+            <input
+              name="localeLabel"
+              placeholder="e.g. Kenya · East Africa"
+              className="mt-1 w-full border border-line px-3 py-2"
+            />
+          </label>
+          <label className="text-sm">
+            Countries (ISO, comma-separated)
+            <input
+              name="targetCountries"
+              placeholder="KE, UG, TZ"
+              className="mt-1 w-full border border-line px-3 py-2"
+            />
+          </label>
+          <label className="text-sm">
+            Regions (slugs)
+            <input
+              name="targetRegions"
+              placeholder="east-africa, eu"
+              className="mt-1 w-full border border-line px-3 py-2"
+            />
+          </label>
+          <label className="text-sm md:col-span-2">
+            Cities (optional, for LOCAL)
+            <input
+              name="targetCities"
+              placeholder="Nairobi, Mombasa"
+              className="mt-1 w-full border border-line px-3 py-2"
+            />
+          </label>
+        </div>
         <textarea
           name="body"
           required

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { LocationPicker } from "@/components/geo/location-picker";
+import { getReaderLocation } from "@/lib/geo/location";
 
 const staticLinks = [
   { href: "/news", label: "News" },
@@ -14,6 +16,7 @@ const staticLinks = [
 ];
 
 export async function SiteHeader() {
+  const loc = await getReaderLocation();
   let categories: { slug: string; name: string }[] = [];
   try {
     categories = await prisma.category.findMany({
@@ -46,6 +49,7 @@ export async function SiteHeader() {
           </div>
         </Link>
         <div className="flex items-center gap-3 text-sm font-[family-name:var(--font-body)]">
+          <LocationPicker currentLabel={loc.label} compact />
           <Link href="/search" className="text-muted hover:text-ink">
             Search
           </Link>

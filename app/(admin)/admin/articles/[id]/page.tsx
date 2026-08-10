@@ -9,7 +9,9 @@ import {
   regenerateSocialForArticle,
   runAiAssist,
   sendToEditorReview,
+  updateArticleTargeting,
 } from "@/app/(admin)/admin/actions";
+import { AUDIENCE_SCOPES, GEO_REGIONS, parseJsonStringArray } from "@/lib/geo/regions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -68,6 +70,71 @@ export default async function AdminArticleDetailPage({ params }: Props) {
           </form>
         )}
       </div>
+
+      <form
+        action={updateArticleTargeting.bind(null, article.id)}
+        className="border border-line bg-paper p-5 space-y-3"
+      >
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">Audience targeting</h2>
+        <p className="text-sm text-muted">
+          Control who sees this story. Global/International reach everyone; Regional/National/Local
+          match the reader&apos;s edition.
+        </p>
+        <div className="grid md:grid-cols-2 gap-3">
+          <label className="text-sm">
+            Scope
+            <select
+              name="audienceScope"
+              defaultValue={article.audienceScope || "GLOBAL"}
+              className="mt-1 w-full border border-line px-3 py-2"
+            >
+              {AUDIENCE_SCOPES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label} — {s.help}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            Locale label
+            <input
+              name="localeLabel"
+              defaultValue={article.localeLabel || ""}
+              className="mt-1 w-full border border-line px-3 py-2"
+              placeholder="Kenya · East Africa"
+            />
+          </label>
+          <label className="text-sm">
+            Countries (ISO)
+            <input
+              name="targetCountries"
+              defaultValue={parseJsonStringArray(article.targetCountriesJson).join(", ")}
+              className="mt-1 w-full border border-line px-3 py-2"
+              placeholder="KE, UG"
+            />
+          </label>
+          <label className="text-sm">
+            Regions
+            <input
+              name="targetRegions"
+              defaultValue={parseJsonStringArray(article.targetRegionsJson).join(", ")}
+              className="mt-1 w-full border border-line px-3 py-2"
+              placeholder={GEO_REGIONS.map((r) => r.slug).slice(0, 4).join(", ")}
+            />
+          </label>
+          <label className="text-sm md:col-span-2">
+            Cities (LOCAL)
+            <input
+              name="targetCities"
+              defaultValue={parseJsonStringArray(article.targetCitiesJson).join(", ")}
+              className="mt-1 w-full border border-line px-3 py-2"
+            />
+          </label>
+        </div>
+        <button className="border border-teal px-3 py-1.5 text-xs uppercase tracking-wider text-teal-deep">
+          Save targeting
+        </button>
+      </form>
 
       <div className="border border-line bg-paper p-5 prose-article text-base"
         dangerouslySetInnerHTML={{ __html: article.body }}

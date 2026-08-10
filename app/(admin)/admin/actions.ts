@@ -68,6 +68,21 @@ export async function createArticle(formData: FormData) {
   const seo = await ai.generateSEO({ title, body });
   const classified = await ai.classifyArticle({ title, description: subtitle });
 
+  const audienceScope = String(formData.get("audienceScope") || "GLOBAL");
+  const countries = String(formData.get("targetCountries") || "")
+    .split(/[,\s]+/)
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
+  const regions = String(formData.get("targetRegions") || "")
+    .split(/[,\s]+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const cities = String(formData.get("targetCities") || "")
+    .split(/,/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const localeLabel = String(formData.get("localeLabel") || "").trim() || null;
+
   await prisma.article.create({
     data: {
       title,
@@ -79,6 +94,11 @@ export async function createArticle(formData: FormData) {
       categoryId,
       editorialStatus: EditorialStatus.DRAFT,
       contentType: "NEWS",
+      audienceScope,
+      targetCountriesJson: JSON.stringify(countries),
+      targetRegionsJson: JSON.stringify(regions),
+      targetCitiesJson: JSON.stringify(cities),
+      localeLabel,
       readingTimeMinutes: readingTimeMinutes(body),
       medicalDisclaimerRequired: true,
       claimRisk: classified.claimRisk,
@@ -90,6 +110,39 @@ export async function createArticle(formData: FormData) {
   });
 
   revalidatePath("/admin/articles");
+}
+
+export async function updateArticleTargeting(articleId: string, formData: FormData) {
+  await requirePermission("articles.write");
+  const audienceScope = String(formData.get("audienceScope") || "GLOBAL");
+  const countries = String(formData.get("targetCountries") || "")
+    .split(/[,\s]+/)
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
+  const regions = String(formData.get("targetRegions") || "")
+    .split(/[,\s]+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const cities = String(formData.get("targetCities") || "")
+    .split(/,/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const localeLabel = String(formData.get("localeLabel") || "").trim() || null;
+
+  await prisma.article.update({
+    where: { id: articleId },
+    data: {
+      audienceScope,
+      targetCountriesJson: JSON.stringify(countries),
+      targetRegionsJson: JSON.stringify(regions),
+      targetCitiesJson: JSON.stringify(cities),
+      localeLabel,
+    },
+  });
+  revalidatePath(`/admin/articles/${articleId}`);
+  revalidatePath("/");
+  revalidatePath("/news");
+  revalidatePath("/blog");
 }
 
 export async function updateSocialStatus(postId: string, status: string) {
