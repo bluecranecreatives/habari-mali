@@ -1,24 +1,43 @@
 import { requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
-import { saveSetting } from "@/app/(admin)/admin/actions";
+import { saveSetting, updateJobSchedule } from "@/app/(admin)/admin/actions";
 
 export default async function AdminSettingsPage() {
   await requirePermission("settings.manage");
   const settings = await prisma.setting.findMany({ orderBy: { key: "asc" } });
   const categories = await prisma.category.findMany({ orderBy: { sortOrder: "asc" } });
+  const jobs = await prisma.scheduledJob.findMany({ orderBy: { name: "asc" } });
+
+  // Ensure core timing settings exist for the form
+  const ensuredKeys = [
+    ["ads.enabled", "true"],
+    ["autopost.maxDaily", "12"],
+    ["autopost.minCredibility", "60"],
+    ["editorial.defaultTone", "precise, international, non-sensational"],
+  ] as const;
+  for (const [key, value] of ensuredKeys) {
+    if (!settings.find((s) => s.key === key)) {
+      await prisma.setting.upsert({
+        where: { key },
+        update: {},
+        create: { key, value },
+      });
+    }
+  }
+  const freshSettings = await prisma.setting.findMany({ orderBy: { key: "asc" } });
 
   return (
     <div className="space-y-10">
       <div>
         <h1 className="font-[family-name:var(--font-display)] text-4xl">Settings</h1>
         <p className="text-sm text-muted mt-1">
-          Autopost rules, tone, and category approval defaults.
+          Autopost limits, ads master switch, AI tone, and job timing (cron).
         </p>
       </div>
 
       <section className="space-y-4">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl">Autopost / AI</h2>
-        {settings.map((s) => (
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">Autopost / ads / AI</h2>
+        {freshSettings.map((s) => (
           <form key={s.id} action={saveSetting.bind(null, s.key)} className="flex gap-2 items-center">
             <label className="w-56 text-sm">{s.key}</label>
             <input
@@ -29,6 +48,45 @@ export default async function AdminSettingsPage() {
             <button className="border border-line px-3 py-2 text-xs">Save</button>
           </form>
         ))}
+      </section>
+
+      <section>
+        <h2 className="font-[family-name:var(--font-display)] text-2xl mb-3">Job timing</h2>
+        <p className="text-xs text-muted mb-4">
+          Cron expressions control how often ingest, autopublish, social, and newsletter draft jobs
+          should run (platform cron must call the matching API routes).
+        </p>
+        <div className="space-y-4">
+          {jobs.map((j) => (
+            <form
+              key={j.id}
+              action={updateJobSchedule.bind(null, j.name)}
+              className="border border-line bg-paper p-4 grid gap-2 md:grid-cols-3 items-end"
+            >
+              <div>
+                <div className="font-medium text-sm">{j.name}</div>
+                <div className="text-xs text-muted mt-1">
+                  Last: {j.lastRunAt ? j.lastRunAt.toISOString() : "never"} · {j.lastStatus || "—"}
+                </div>
+              </div>
+              <label className="text-sm">
+                Cron
+                <input
+                  name="cronExpr"
+                  defaultValue={j.cronExpr || ""}
+                  className="mt-1 w-full border border-line px-3 py-2"
+                  placeholder="*/30 * * * *"
+                />
+              </label>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="isEnabled" defaultChecked={j.isEnabled} /> Enabled
+                </label>
+                <button className="border border-line px-3 py-2 text-xs">Save timing</button>
+              </div>
+            </form>
+          ))}
+        </div>
       </section>
 
       <section>

@@ -1,12 +1,45 @@
 import { getAdProvider, type AdSlot } from "@/lib/ads/provider";
+import { adsGloballyEnabled, getActiveAdForPlacement } from "@/lib/ads/inventory";
 
-export function AdSlot({
+export async function AdSlot({
   placement,
   className = "",
 }: {
   placement: AdSlot;
   className?: string;
 }) {
+  const enabled = await adsGloballyEnabled();
+  if (!enabled) return null;
+
+  const direct = await getActiveAdForPlacement(placement);
+  if (direct) {
+    return (
+      <aside
+        className={`border border-line bg-paper-deep/30 p-3 ${className}`}
+        data-ad-placement={placement}
+        aria-label="Advertisement"
+      >
+        <div className="text-[0.6rem] uppercase tracking-[0.16em] text-muted mb-2">Advertisement</div>
+        {direct.htmlSnippet ? (
+          <div dangerouslySetInnerHTML={{ __html: direct.htmlSnippet }} />
+        ) : direct.imageUrl ? (
+          <a href={direct.targetUrl || "#"} rel="sponsored noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={direct.imageUrl} alt={direct.name} className="mx-auto max-h-28 object-contain" />
+          </a>
+        ) : (
+          <a
+            href={direct.targetUrl || "#"}
+            rel="sponsored noopener noreferrer"
+            className="block text-center text-sm text-teal-deep underline"
+          >
+            {direct.name}
+          </a>
+        )}
+      </aside>
+    );
+  }
+
   const ads = getAdProvider();
   if (!ads.isEnabled()) {
     return (

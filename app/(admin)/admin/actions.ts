@@ -108,6 +108,85 @@ export async function saveSetting(key: string, formData: FormData) {
     create: { key, value },
   });
   revalidatePath("/admin/settings");
+  revalidatePath("/admin/ads");
+  revalidatePath("/");
+}
+
+export async function createAdvertisement(formData: FormData) {
+  await requirePermission("ads.manage");
+  const name = String(formData.get("name") || "").trim();
+  const placement = String(formData.get("placement") || "LEADERBOARD");
+  const imageUrl = String(formData.get("imageUrl") || "") || null;
+  const targetUrl = String(formData.get("targetUrl") || "") || null;
+  const htmlSnippet = String(formData.get("htmlSnippet") || "") || null;
+  const startRaw = String(formData.get("startAt") || "");
+  const endRaw = String(formData.get("endAt") || "");
+  const isActive = formData.get("isActive") === "on";
+
+  if (!name) throw new Error("Ad name required");
+
+  await prisma.advertisement.create({
+    data: {
+      name,
+      placement,
+      imageUrl,
+      targetUrl,
+      htmlSnippet,
+      isActive,
+      startAt: startRaw ? new Date(startRaw) : null,
+      endAt: endRaw ? new Date(endRaw) : null,
+    },
+  });
+  revalidatePath("/admin/ads");
+  revalidatePath("/");
+}
+
+export async function toggleAdvertisement(adId: string, isActive: boolean) {
+  await requirePermission("ads.manage");
+  await prisma.advertisement.update({
+    where: { id: adId },
+    data: { isActive },
+  });
+  revalidatePath("/admin/ads");
+  revalidatePath("/");
+}
+
+export async function updateAdvertisementSchedule(adId: string, formData: FormData) {
+  await requirePermission("ads.manage");
+  const name = String(formData.get("name") || "").trim();
+  const startRaw = String(formData.get("startAt") || "");
+  const endRaw = String(formData.get("endAt") || "");
+  await prisma.advertisement.update({
+    where: { id: adId },
+    data: {
+      ...(name ? { name } : {}),
+      startAt: startRaw ? new Date(startRaw) : null,
+      endAt: endRaw ? new Date(endRaw) : null,
+      isActive: formData.get("isActive") === "on",
+      targetUrl: String(formData.get("targetUrl") || "") || null,
+      imageUrl: String(formData.get("imageUrl") || "") || null,
+    },
+  });
+  revalidatePath("/admin/ads");
+  revalidatePath("/");
+}
+
+export async function deleteAdvertisement(adId: string) {
+  await requirePermission("ads.manage");
+  await prisma.advertisement.delete({ where: { id: adId } });
+  revalidatePath("/admin/ads");
+  revalidatePath("/");
+}
+
+export async function updateJobSchedule(jobName: string, formData: FormData) {
+  await requirePermission("settings.manage");
+  const cronExpr = String(formData.get("cronExpr") || "").trim();
+  const isEnabled = formData.get("isEnabled") === "on";
+  await prisma.scheduledJob.update({
+    where: { name: jobName },
+    data: { cronExpr: cronExpr || null, isEnabled },
+  });
+  revalidatePath("/admin/settings");
 }
 
 export async function runAiAssist(articleId: string, action: string) {
