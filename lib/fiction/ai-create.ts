@@ -83,13 +83,13 @@ export async function createAiFictionEpisode(input: CreateAiFictionInput) {
   });
 
   if (!series) {
-    const title = (input.newSeriesTitle || pack.seriesTitleSuggestion || "MedInsight Fiction").trim();
+    const title = (input.newSeriesTitle || pack.seriesTitleSuggestion || "Habari Mali Fiction").trim();
     const slugBase = slugify(title) || `fiction-${Date.now().toString(36)}`;
     series = await prisma.series.create({
       data: {
         slug: `${slugBase}-${Date.now().toString(36).slice(-4)}`,
         title,
-        description: `${pack.dek} — AI-assisted fiction under MedInsight guidelines. Not news. Not medical advice.`,
+        description: `${pack.dek} — AI-assisted fiction under Habari Mali guidelines. Not news. Not investment advice.`,
         isFiction: true,
         status: "ONGOING",
       },
@@ -183,7 +183,7 @@ export async function createAiFictionEpisode(input: CreateAiFictionInput) {
 
   if (input.socialMode !== "off" && auto) {
     // Only auto-social when article is live (has a public URL worth sharing)
-    const socialBrief = `Promote MedInsight FICTION episode (clearly label Fiction, not news): "${pack.headline}". Series: ${series.title}. Dek: ${pack.dek}. CTA: read the episode. Never give medical advice.`;
+    const socialBrief = `Promote Habari Mali FICTION episode (clearly label Fiction, not news): "${pack.headline}". Series: ${series.title}. Dek: ${pack.dek}. CTA: read the episode. Never give investment advice.`;
     const campaign = await createCampaignFromBrief({
       brief: socialBrief,
       linkUrl: articleUrl,
@@ -203,7 +203,7 @@ export async function createAiFictionEpisode(input: CreateAiFictionInput) {
       socialPosted = true;
     }
   } else if (input.socialMode === "review") {
-    const socialBrief = `Draft social for upcoming MedInsight FICTION (label Fiction): "${pack.headline}". Series: ${series.title}. ${pack.dek}`;
+    const socialBrief = `Draft social for upcoming Habari Mali FICTION (label Fiction): "${pack.headline}". Series: ${series.title}. ${pack.dek}`;
     const campaign = await createCampaignFromBrief({
       brief: socialBrief,
       linkUrl: articleUrl,

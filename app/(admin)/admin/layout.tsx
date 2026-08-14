@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-4">
             <div>
               <Link href="/admin" className="font-[family-name:var(--font-display)] text-xl">
-                MedInsight Newsroom
+                Habari Mali Newsroom
               </Link>
               <div className="text-[0.65rem] uppercase tracking-[0.14em] text-paper/55">
                 CMS · {(session.user as { roles?: string[] }).roles?.join(", ")}

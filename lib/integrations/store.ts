@@ -289,7 +289,7 @@ export async function ensureDefaultIntegrations() {
       templateSlug: "resend",
       slug: "resend",
       isPrimary: true,
-      config: { from: process.env.EMAIL_FROM || "editorial@medinsight.news" },
+      config: { from: process.env.EMAIL_FROM || "editorial@habarimali.news" },
       secrets: process.env.RESEND_API_KEY ? { apiKey: process.env.RESEND_API_KEY } : {},
       isEnabled: Boolean(process.env.RESEND_API_KEY),
     },

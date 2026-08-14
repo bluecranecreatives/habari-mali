@@ -16,7 +16,7 @@ export default async function AdvertisePage() {
         id: "fallback-1",
         title: "Homepage leaderboard",
         placement: "LEADERBOARD",
-        description: "Premium above-the-fold placement on the MedInsight homepage.",
+        description: "Premium above-the-fold placement on the Habari Mali homepage.",
         cpmFrom: 12,
         cpcFrom: 0.55,
         monthlyFrom: 2500,
@@ -27,9 +27,9 @@ export default async function AdvertisePage() {
       },
       {
         id: "fallback-2",
-        title: "In-article healthcare",
+        title: "In-article property & markets",
         placement: "IN_ARTICLE",
-        description: "Native in-article unit on healthcare and research stories.",
+        description: "Native in-article unit on property, investment, and business stories.",
         cpmFrom: 9,
         cpcFrom: 0.45,
         monthlyFrom: 1800,
@@ -42,7 +42,7 @@ export default async function AdvertisePage() {
         id: "fallback-3",
         title: "Newsletter sponsorship",
         placement: "NEWSLETTER",
-        description: "Sponsored slot in healthcare briefings.",
+        description: "Sponsored slot in markets briefings.",
         cpmFrom: 15,
         cpcFrom: 0.7,
         monthlyFrom: 3200,
@@ -56,11 +56,11 @@ export default async function AdvertisePage() {
 
   return (
     <div className="container-site py-12 max-w-3xl">
-      <h1 className="font-[family-name:var(--font-display)] text-5xl">Advertise with MedInsight</h1>
+      <h1 className="font-[family-name:var(--font-display)] text-5xl">Advertise with Habari Mali</h1>
       <p className="mt-4 text-muted leading-relaxed">
-        Reach an international audience focused on healthcare, research, policy, and related
-        industries. Direct placements are clearly labeled. Rate cards below are starting points —
-        ask for a custom package.
+        Reach readers focused on property, investment, business, and related markets. Direct
+        placements are clearly labeled. Rate cards below are starting points — ask for a custom
+        package.
       </p>
 
       <section className="mt-10 space-y-4">
@@ -91,7 +91,7 @@ export default async function AdvertisePage() {
       <section className="mt-10 border border-line bg-ink text-paper p-6">
         <h2 className="font-[family-name:var(--font-display)] text-2xl">Book a placement</h2>
         <p className="mt-2 text-sm text-paper/75">
-          Email <a className="underline" href="mailto:advertise@medinsight.news">advertise@medinsight.news</a> with
+          Email <a className="underline" href="mailto:advertise@habarimali.news">advertise@habarimali.news</a> with
           goals, markets, flight dates, and budget. Sponsored articles and category takeovers available on request.
         </p>
         <p className="mt-4 text-xs text-paper/55">

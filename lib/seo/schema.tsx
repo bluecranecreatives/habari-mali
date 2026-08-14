@@ -4,12 +4,12 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "NewsMediaOrganization",
-    name: "MedInsight",
+    name: "Habari Mali",
     url: siteUrl("/"),
     logo: siteUrl("/logo.svg"),
     sameAs: [],
     description:
-      "International healthcare news and information platform covering medicine, policy, research, and related affairs.",
+      "Property news, investment briefings, and business coverage for Kenya, East Africa, and global markets.",
   };
 }
 
@@ -17,7 +17,7 @@ export function websiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "MedInsight",
+    name: "Habari Mali",
     url: siteUrl("/"),
     potentialAction: {
       "@type": "SearchAction",
@@ -54,7 +54,7 @@ export function articleSchema(article: {
     },
     publisher: {
       "@type": "NewsMediaOrganization",
-      name: "MedInsight",
+      name: "Habari Mali",
       logo: { "@type": "ImageObject", url: siteUrl("/logo.svg") },
     },
     mainEntityOfPage: siteUrl(`/article/${article.slug}`),

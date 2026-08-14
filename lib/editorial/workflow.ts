@@ -297,7 +297,7 @@ export async function createDraftFromSource(opts: {
           {
             label: sourceArticle.source.name,
             url: sourceArticle.url,
-            note: "Attributed briefing — original MedInsight synthesis; not a full republication",
+            note: "Attributed briefing — original Habari Mali synthesis; not a full republication",
           },
         ],
       },
@@ -334,7 +334,7 @@ export async function createDraftFromSource(opts: {
   return applyEditorialGates(article.id);
 }
 
-/** Prefer original MedInsight / blog / explainers so readers stay on-site */
+/** Prefer original Habari Mali / blog / explainers so readers stay on-site */
 export async function linkContinueReading(articleId: string, categoryId: string) {
   const candidates = await prisma.article.findMany({
     where: {

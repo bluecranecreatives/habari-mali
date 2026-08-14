@@ -1,4 +1,4 @@
-# MedInsight — AI Architecture
+# Habari Mali — AI Architecture
 
 ## AIService interface
 

@@ -1,6 +1,6 @@
 /**
  * Enrich existing syndicated articles with richer on-site briefings
- * and Continue-on-MedInsight relations.
+ * and Continue-on-site relations.
  */
 import { PrismaClient } from "@prisma/client";
 import { StubProvider } from "../lib/ai/stub";

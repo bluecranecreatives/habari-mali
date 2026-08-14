@@ -67,7 +67,7 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <form onSubmit={onSubmit} className="w-full max-w-md border border-line bg-paper p-8 shadow-sm">
-        <div className="font-[family-name:var(--font-display)] text-3xl">MedInsight</div>
+        <div className="font-[family-name:var(--font-display)] text-3xl">Habari Mali</div>
         <p className="text-sm text-muted mt-1 mb-6">Newsroom sign in</p>
         {sp.get("error") === "forbidden" && (
           <p className="text-sm text-danger mb-3">You do not have admin access.</p>

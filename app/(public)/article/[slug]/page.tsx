@@ -7,7 +7,7 @@ import { MedicalDisclaimer, TrustMeta } from "@/components/editorial/trust";
 import { ArticleCard } from "@/components/editorial/article-card";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import {
-  ContinueOnMedInsight,
+  ContinueOnSite,
   SyndicatedBriefBanner,
 } from "@/components/editorial/continue-reading";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
@@ -119,7 +119,7 @@ export default async function ArticlePage({ params }: Props) {
 
   const teaserBody = earlyLocked
     ? sanitizeHtml(
-        `<p>${article.excerpt || article.subtitle || ""}</p><p><em>This episode is in early access for MedInsight Plus members. It unlocks for everyone soon.</em></p>`,
+        `<p>${article.excerpt || article.subtitle || ""}</p><p><em>This episode is in early access for Habari Mali Plus members. It unlocks for everyone soon.</em></p>`,
         { allowedTags: ["p", "em", "strong"] },
       )
     : safeBody;
@@ -247,14 +247,14 @@ export default async function ArticlePage({ params }: Props) {
               href="/blog"
               className="border border-line px-4 py-2 text-xs uppercase tracking-wider hover:border-teal"
             >
-              More MedInsight analysis
+              More Habari Mali analysis
             </a>
           </div>
         )}
 
         <AdSlot placement="IN_ARTICLE" className="my-8" />
 
-        <ContinueOnMedInsight articles={continueReading} />
+        <ContinueOnSite articles={continueReading} />
 
         {article.citations.length > 0 && (
           <section className="mt-10">

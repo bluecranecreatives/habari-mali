@@ -413,16 +413,16 @@ async function seedDefaultOpportunities() {
     {
       title: "Homepage leaderboard",
       placement: "LEADERBOARD",
-      description: "Premium above-the-fold placement on the MedInsight homepage.",
+      description: "Premium above-the-fold placement on the Habari Mali homepage.",
       cpmFrom: 12,
       cpcFrom: 0.55,
       monthlyFrom: 2500,
       sortOrder: 1,
     },
     {
-      title: "In-article healthcare",
+      title: "In-article property & markets",
       placement: "IN_ARTICLE",
-      description: "Native in-article unit on healthcare and research stories.",
+      description: "Native in-article unit on property, investment, and business stories.",
       cpmFrom: 9,
       cpcFrom: 0.45,
       monthlyFrom: 1800,
@@ -431,7 +431,7 @@ async function seedDefaultOpportunities() {
     {
       title: "Newsletter sponsorship",
       placement: "NEWSLETTER",
-      description: "Sponsored slot in the daily/weekly healthcare briefing.",
+      description: "Sponsored slot in the daily/weekly markets briefing.",
       cpmFrom: 15,
       cpcFrom: 0.7,
       monthlyFrom: 3200,

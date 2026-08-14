@@ -4,8 +4,8 @@ export function MedicalDisclaimer({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <p className="text-xs text-muted border-l-2 border-teal pl-3 my-4">
-        Informational only — not medical advice.{" "}
-        <Link href="/medical-disclaimer" className="underline underline-offset-2">
+        Informational only — not investment advice.{" "}
+        <Link href="/investment-disclaimer" className="underline underline-offset-2">
           Read our disclaimer
         </Link>
         .
@@ -14,12 +14,12 @@ export function MedicalDisclaimer({ compact = false }: { compact?: boolean }) {
   }
   return (
     <aside className="my-8 border border-line bg-paper-deep/60 p-4 text-sm leading-relaxed text-ink-soft">
-      <div className="eyebrow mb-2">Medical disclaimer</div>
+      <div className="eyebrow mb-2">Investment disclaimer</div>
       <p>
-        Content on MedInsight is for news and educational purposes. It is not a substitute for
-        professional medical advice, diagnosis, or treatment. Always seek the advice of qualified
-        health providers with questions about a medical condition.{" "}
-        <Link href="/medical-disclaimer" className="text-teal-deep underline underline-offset-2">
+        Content on Habari Mali is for news and educational purposes. It is not a substitute for
+        professional investment, legal, or tax advice, and it is not an offer to buy or sell any
+        asset. Always seek qualified advice before acting.{" "}
+        <Link href="/investment-disclaimer" className="text-teal-deep underline underline-offset-2">
           Full disclaimer
         </Link>
       </p>

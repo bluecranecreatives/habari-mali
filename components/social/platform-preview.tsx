@@ -7,25 +7,25 @@ const PLATFORM_META: Record<
   LINKEDIN: {
     label: "LinkedIn",
     frame: "bg-[#f3f2ef] border-[#ddd]",
-    handle: "MedInsight",
+    handle: "Habari Mali",
     limit: 3000,
   },
   FACEBOOK: {
     label: "Facebook",
     frame: "bg-[#f0f2f5] border-[#ccd0d5]",
-    handle: "MedInsight",
+    handle: "Habari Mali",
     limit: 2000,
   },
   INSTAGRAM: {
     label: "Instagram",
     frame: "bg-white border-[#dbdbdb]",
-    handle: "@medinsight",
+    handle: "@habarimali",
     limit: 2200,
   },
   X: {
     label: "X",
     frame: "bg-white border-[#cfd9de]",
-    handle: "@MedInsight",
+    handle: "@HabariMali",
     limit: 280,
   },
   WHATSAPP: {
@@ -37,7 +37,7 @@ const PLATFORM_META: Record<
   TELEGRAM: {
     label: "Telegram",
     frame: "bg-[#dfefff] border-[#b5d4f0]",
-    handle: "MedInsight channel",
+    handle: "Habari Mali channel",
     limit: 2000,
   },
 };
@@ -55,7 +55,7 @@ export function PlatformPreviewCard({
   const meta = PLATFORM_META[platform] || {
     label: platform,
     frame: "bg-paper border-line",
-    handle: "MedInsight",
+    handle: "Habari Mali",
   };
   const over =
     meta.limit && variant.content.length > meta.limit
@@ -77,7 +77,7 @@ export function PlatformPreviewCard({
           </div>
           <div>
             <div className="text-sm font-medium leading-tight">{meta.handle}</div>
-            <div className="text-[0.65rem] text-muted">Just now · MedInsight</div>
+            <div className="text-[0.65rem] text-muted">Just now · Habari Mali</div>
           </div>
         </div>
         <pre className="whitespace-pre-wrap text-sm font-[family-name:var(--font-body)] leading-relaxed mb-3">

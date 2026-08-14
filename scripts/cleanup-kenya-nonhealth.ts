@@ -33,7 +33,7 @@ async function main() {
       where: { id: a.id },
       data: {
         editorialStatus: "REJECTED",
-        editorialNotes: "Auto-rejected: not health-relevant for MedInsight desk",
+        editorialNotes: "Auto-rejected: not property/investment/business-relevant for Habari Mali desk",
       },
     });
     unpublished += 1;

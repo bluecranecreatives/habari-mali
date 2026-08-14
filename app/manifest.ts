@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MedInsight",
-    short_name: "MedInsight",
+    name: "Habari Mali",
+    short_name: "Habari Mali",
     description:
-      "Healthcare news, local editions, and bingeable fiction from MedInsight — install for the app experience.",
+      "Property, investment, and business news from Habari Mali — install for the app experience.",
     start_url: "/",
     display: "standalone",
     background_color: "#f7f4ef",
     theme_color: "#0b1f24",
     orientation: "portrait-primary",
-    categories: ["news", "magazines", "health"],
+    categories: ["news", "magazines", "business", "finance"],
     icons: [
       {
         src: "/icons/icon.svg",

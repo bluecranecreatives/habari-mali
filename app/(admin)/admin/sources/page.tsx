@@ -140,7 +140,7 @@ export default async function AdminSourcesPage({ searchParams }: Props) {
         <label className="text-sm">
           Provider
           <select name="provider" defaultValue={config.provider} className="mt-1 w-full border border-line px-3 py-2">
-            <option value="rss">Curated Healthcare RSS (free, no key)</option>
+            <option value="rss">Curated Markets RSS (free, no key)</option>
             <option value="guardian">The Guardian Open Platform (free key)</option>
             <option value="newsapi">NewsAPI (dev key)</option>
             <option value="stub">Stub (local testing only)</option>
@@ -212,7 +212,7 @@ export default async function AdminSourcesPage({ searchParams }: Props) {
 
         <label className="flex items-center gap-2 text-sm md:col-span-2">
           <input type="checkbox" name="autoDraft" defaultChecked={config.autoDraft} />
-          Auto-create AI editorial drafts from ingested items (still subject to healthcare approval gates)
+          Auto-create AI editorial drafts from ingested items (still subject to investment approval gates)
         </label>
 
         <div className="md:col-span-2 text-xs text-muted">

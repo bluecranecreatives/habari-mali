@@ -17,7 +17,7 @@ import { findPublishedArticles } from "@/lib/geo/query";
 export const metadata: Metadata = {
   title: "Blog & Fiction",
   description:
-    "MedInsight Blog — explainers, analysis, and bingeable fictional series. Fiction is clearly labeled and never medical advice.",
+    "Habari Mali Blog — explainers, analysis, and bingeable fictional series. Fiction is clearly labeled and never investment advice.",
 };
 
 type Props = { searchParams: Promise<{ shelf?: string }> };
@@ -197,12 +197,12 @@ export default async function BlogPage({ searchParams }: Props) {
                 <p className="mt-2 text-sm text-paper/70 mb-4">
                   Free newsletter anytime. Or go Plus for early fiction &amp; fewer ads.
                 </p>
-                <NewsletterForm topics={["blog", "fiction", "healthcare"]} />
+                <NewsletterForm topics={["blog", "fiction", "property"]} />
                 <Link
                   href="/plus"
                   className="inline-block mt-4 text-xs uppercase tracking-wider text-accent underline"
                 >
-                  MedInsight Plus · $4.99/mo
+                  Habari Mali Plus · $4.99/mo
                 </Link>
               </div>
             </aside>

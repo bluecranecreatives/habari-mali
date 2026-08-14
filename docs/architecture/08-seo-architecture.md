@@ -1,4 +1,4 @@
-# MedInsight — SEO Architecture
+# Habari Mali — SEO Architecture
 
 ## URL design
 

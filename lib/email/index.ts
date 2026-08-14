@@ -45,12 +45,12 @@ export async function getEmailProvider(): Promise<EmailProvider> {
   if (fromDb?.driver === "resend" && fromDb.secrets.apiKey) {
     return new ResendProvider(
       fromDb.secrets.apiKey,
-      fromDb.config.from || process.env.EMAIL_FROM || "editorial@medinsight.news",
+      fromDb.config.from || process.env.EMAIL_FROM || "editorial@habarimali.news",
     );
   }
 
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "editorial@medinsight.news";
+  const from = process.env.EMAIL_FROM || "editorial@habarimali.news";
   if (key) return new ResendProvider(key, from);
   return new StubEmailProvider();
 }

@@ -1,4 +1,4 @@
-# MedInsight — Monetization Architecture
+# Habari Mali — Monetization Architecture
 
 ## Channels
 

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { MEMBER_COOKIE } from "@/lib/billing/plan";
 
 function cookieSecret() {
-  return process.env.NEXTAUTH_SECRET || process.env.INTEGRATION_SECRETS_KEY || "medinsight-dev";
+  return process.env.NEXTAUTH_SECRET || process.env.INTEGRATION_SECRETS_KEY || "habarimali-dev";
 }
 
 export function signMemberToken(email: string) {

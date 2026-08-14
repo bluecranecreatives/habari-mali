@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getEnabledByDriver } from "@/lib/integrations/store";
 import {
-  GLOBAL_HEALTH_FEEDS,
+  GLOBAL_MARKET_FEEDS,
   KENYA_EAST_AFRICA_FEEDS,
 } from "@/lib/news/geo-tag";
 
@@ -20,9 +20,9 @@ export type NewsApiConfig = {
 };
 
 /** Global + Kenya/East Africa — metadata only; briefs are original. */
-export const DEFAULT_RSS_FEEDS = [...GLOBAL_HEALTH_FEEDS, ...KENYA_EAST_AFRICA_FEEDS];
+export const DEFAULT_RSS_FEEDS = [...GLOBAL_MARKET_FEEDS, ...KENYA_EAST_AFRICA_FEEDS];
 
-export { GLOBAL_HEALTH_FEEDS, KENYA_EAST_AFRICA_FEEDS };
+export { GLOBAL_MARKET_FEEDS, KENYA_EAST_AFRICA_FEEDS };
 
 const KEYS = {
   enabled: "news.enabled",
@@ -58,7 +58,7 @@ export async function getNewsApiConfig(): Promise<NewsApiConfig> {
   ] = await Promise.all([
     get(KEYS.enabled, "true"),
     get(KEYS.provider, "rss"),
-    get(KEYS.query, "health OR healthcare OR medicine OR public health"),
+    get(KEYS.query, "property OR real estate OR investment OR markets OR business"),
     get(KEYS.maxArticles, "20"),
     get(KEYS.minCredibility, "50"),
     get(KEYS.autoDraft, "true"),

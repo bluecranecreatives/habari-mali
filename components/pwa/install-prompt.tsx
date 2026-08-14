@@ -26,7 +26,7 @@ export function InstallAppPrompt() {
 
   return (
     <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 md:w-80 border border-line bg-paper shadow-lg p-4">
-      <div className="font-[family-name:var(--font-display)] text-lg">Install MedInsight</div>
+      <div className="font-[family-name:var(--font-display)] text-lg">Install Habari Mali</div>
       <p className="mt-1 text-sm text-muted">
         Add the app to your home screen — faster launches, offline shell, binge-ready fiction.
       </p>

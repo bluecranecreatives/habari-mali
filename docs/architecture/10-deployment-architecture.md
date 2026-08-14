@@ -1,4 +1,4 @@
-# MedInsight — Deployment Architecture
+# Habari Mali — Deployment Architecture
 
 ## Local (SQLite)
 
@@ -16,17 +16,17 @@ Optional local Postgres (requires Docker):
 ```bash
 docker compose up -d
 npm run db:use-postgres
-# set DATABASE_URL=postgresql://medinsight:medinsight@localhost:5432/medinsight?schema=public
+# set DATABASE_URL=postgresql://Habari Mali:Habari Mali@localhost:5432/Habari Mali?schema=public
 npx prisma db push && npm run db:seed
 ```
 
-Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (default local: `admin@medinsight.news` / `admin123!`).
+Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (default local: `admin@Habari Mali.news` / `admin123!`).
 
 ## Soft launch on Vercel (you: domain DNS + Stripe)
 
 1. Create Neon / Supabase / RDS **Postgres**.
 2. Locally or in CI: `npm run db:use-postgres` (commit schema with `provider = "postgresql"` for the deploy branch, or run in build step).
-3. Set Vercel env from `.env.example` — start with the Vercel URL for `NEXT_PUBLIC_SITE_URL` + `NEXTAUTH_URL`, then switch to `https://medinsight.news` after DNS.
+3. Set Vercel env from `.env.example` — start with the Vercel URL for `NEXT_PUBLIC_SITE_URL` + `NEXTAUTH_URL`, then switch to `https://Habari Mali.news` after DNS.
 4. Build command suggestion: `npx prisma generate && npx prisma db push && next build`
 5. Seed once with a strong `ADMIN_PASSWORD` (never leave `admin123!` in production).
 6. Set `CRON_SECRET` — Vercel Cron sends `Authorization: Bearer $CRON_SECRET`.

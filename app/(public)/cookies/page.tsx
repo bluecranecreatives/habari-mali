@@ -14,7 +14,7 @@ export default function CookiesPage() {
       </p>
       <p>
         Advertising cookies load only when an ad provider is configured. You can change your
-        preference by clearing site data for medinsight.news (or localhost in development) and
+        preference by clearing site data for habarimali.news (or localhost in development) and
         revisiting the site.
       </p>
     </LegalPage>

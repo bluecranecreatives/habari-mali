@@ -32,7 +32,7 @@ export function CookieConsent() {
       <div className="container-site flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-sm text-ink/85 max-w-2xl leading-relaxed">
           We use essential cookies for security and your edition preference. Optional analytics help
-          improve MedInsight. See our{" "}
+          improve Habari Mali. See our{" "}
           <Link href="/cookies" className="underline text-teal-deep">
             Cookie Policy
           </Link>

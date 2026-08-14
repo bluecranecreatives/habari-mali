@@ -10,7 +10,7 @@ export class GuardianProvider implements NewsProvider {
   ) {}
 
   async fetchHealthNews(query?: string): Promise<RawNewsItem[]> {
-    const q = query || this.query || "healthcare OR medicine OR \"public health\"";
+    const q = query || this.query || "property OR investment OR \"real estate\" OR markets OR business";
     const url = new URL("https://content.guardianapis.com/search");
     url.searchParams.set("q", q);
     url.searchParams.set("section", "society");
@@ -108,11 +108,11 @@ export class StubNewsProvider implements NewsProvider {
     const now = new Date().toISOString();
     return [
       {
-        title: "Stub feed: Global vaccine supply chain resilience report",
+        title: "Stub feed: Nairobi industrial rents hold as logistics parks fill",
         description: "Illustrative feed item used when no live provider is configured.",
-        url: `https://example.com/stub-news/vaccine-supply-${Date.now()}`,
+        url: `https://example.com/stub-news/logistics-rents-${Date.now()}`,
         publishedAt: now,
-        sourceName: "MedInsight Stub Feed",
+        sourceName: "Habari Mali Stub Feed",
       },
     ];
   }
@@ -143,16 +143,16 @@ export function resolveNewsProvider(config: NewsApiConfig): {
   if (config.provider === "rss" || (config.provider === "guardian" && !config.guardianApiKey)) {
     return {
       provider: new RssNewsProvider(config.rssFeeds, config.maxArticles),
-      label: "Curated Healthcare RSS",
-      slug: "healthcare-rss",
+      label: "Curated Markets RSS",
+      slug: "markets-rss",
       credibility: 75,
     };
   }
   if (config.provider === "newsapi" && !config.newsApiKey) {
     return {
       provider: new RssNewsProvider(config.rssFeeds, config.maxArticles),
-      label: "Curated Healthcare RSS (NewsAPI key missing)",
-      slug: "healthcare-rss",
+      label: "Curated Markets RSS (NewsAPI key missing)",
+      slug: "markets-rss",
       credibility: 75,
     };
   }

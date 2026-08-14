@@ -33,7 +33,7 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
   const res = await fetch(feedUrl, {
     headers: {
       "User-Agent":
-        "MedInsightBot/1.0 (+https://medinsight.news; metadata aggregation; attribution briefs only)",
+        "HabariMaliBot/1.0 (+https://habarimali.news; metadata aggregation; attribution briefs only)",
       Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
       "Accept-Language": "en-KE,en;q=0.9",
     },

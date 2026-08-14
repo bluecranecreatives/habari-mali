@@ -14,7 +14,7 @@ async function lookupIp(ip: string): Promise<IpLookup | null> {
   if (!ip || ip === "unknown" || ip === "127.0.0.1" || ip === "::1") return null;
   try {
     const res = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
-      headers: { "User-Agent": "MedInsight/1.0" },
+      headers: { "User-Agent": "HabariMali/1.0" },
       next: { revalidate: 0 },
     });
     if (!res.ok) return null;
@@ -33,7 +33,7 @@ async function lookupIp(ip: string): Promise<IpLookup | null> {
 async function lookupSelf(): Promise<IpLookup | null> {
   try {
     const res = await fetch("https://ipapi.co/json/", {
-      headers: { "User-Agent": "MedInsight/1.0" },
+      headers: { "User-Agent": "HabariMali/1.0" },
       next: { revalidate: 0 },
     });
     if (!res.ok) return null;

@@ -17,19 +17,19 @@ import { prisma } from "@/lib/db";
 
 export default async function HomePage() {
   const loc = await getReaderLocation();
-  const [latest, local, international, healthcare, research, blog, series] = await Promise.all([
+  const [latest, local, international, property, investment, blog, series] = await Promise.all([
     findPublishedArticles({ take: 8, preferLocal: true, location: loc }),
     findLocalArticles(4, loc),
     findInternationalArticles(6, loc),
     findPublishedArticles({
       take: 4,
       location: loc,
-      where: { category: { slug: "healthcare" }, isFiction: false },
+      where: { category: { slug: "property" }, isFiction: false },
     }),
     findPublishedArticles({
       take: 3,
       location: loc,
-      where: { category: { slug: "medical-research" }, isFiction: false },
+      where: { category: { slug: "investment" }, isFiction: false },
     }),
     findPublishedArticles({
       take: 3,
@@ -181,18 +181,18 @@ export default async function HomePage() {
             <div className="bg-ink text-paper p-5">
               <div className="eyebrow text-paper/60">Newsletter</div>
               <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">
-                Daily healthcare briefing
+                Daily markets briefing
               </h3>
               <p className="mt-2 text-sm text-paper/70 mb-4">
-                Concise stories, clear sourcing, no clickbait.
+                Property, investment, and business stories — concise and sourced.
               </p>
-              <NewsletterForm topics={["healthcare"]} />
+              <NewsletterForm topics={["property", "investment"]} />
             </div>
           </aside>
         </section>
 
-        <Section title="Healthcare" href="/category/healthcare" articles={healthcare} />
-        <Section title="Research" href="/category/medical-research" articles={research} />
+        <Section title="Property" href="/category/property" articles={property} />
+        <Section title="Investment" href="/category/investment" articles={investment} />
         <Section title="From the blog" href="/blog" articles={blog} />
       </div>
     </div>

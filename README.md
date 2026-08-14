@@ -1,6 +1,6 @@
-# MedInsight
+# Habari Mali
 
-International healthcare-first digital news and information platform (`medinsight.news`).
+Property, investment, and business news for Kenya, East Africa, and global markets (`habarimali.news`).
 
 ## Stack
 
@@ -21,7 +21,7 @@ npm run dev
 
 - Site: http://localhost:3000
 - CMS: http://localhost:3000/admin  
-- Admin (local default): `admin@medinsight.news` / `admin123!` — set `ADMIN_PASSWORD` before production seed
+- Admin (local default): `admin@habarimali.news` / `admin123!` — set `ADMIN_PASSWORD` before production seed
 
 ## Launch helpers
 
@@ -56,4 +56,4 @@ Missing external keys degrade to stubs. Billing stub is **off** in production. V
 
 ## Editorial safety
 
-Healthcare categories default to human approval. High-risk clinical language forces editor review. Ingestion stores metadata and generates original attributed briefs — not full republished articles.
+Investment, markets, and finance categories default to human approval. High-risk return or valuation language forces editor review. Ingestion stores metadata and generates original attributed briefs — not full republished articles.

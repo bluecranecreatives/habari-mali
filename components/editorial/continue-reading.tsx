@@ -17,9 +17,9 @@ export function SyndicatedBriefBanner({
 
   return (
     <aside className="my-6 border border-line bg-paper-deep/70 p-4">
-      <div className="eyebrow mb-2">MedInsight briefing</div>
+      <div className="eyebrow mb-2">Habari Mali briefing</div>
       <p className="text-sm text-ink-soft leading-relaxed">
-        This is an <strong>original MedInsight briefing</strong> based on publicly reported
+        This is an <strong>original Habari Mali briefing</strong> based on publicly reported
         developments. We summarize context and implications here — we do not republish the full
         copyrighted article.
       </p>
@@ -34,7 +34,7 @@ export function SyndicatedBriefBanner({
   );
 }
 
-export function ContinueOnMedInsight({
+export function ContinueOnSite({
   articles,
 }: {
   articles: {
@@ -48,7 +48,7 @@ export function ContinueOnMedInsight({
   if (!articles.length) {
     return (
       <aside className="mt-10 border border-line p-5">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl">Continue on MedInsight</h2>
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">Continue on Habari Mali</h2>
         <p className="mt-2 text-sm text-muted">
           Explore our{" "}
           <Link href="/blog" className="text-teal-deep underline">
@@ -66,7 +66,7 @@ export function ContinueOnMedInsight({
 
   return (
     <aside className="mt-10 border border-line p-5 bg-paper-deep/40">
-      <div className="eyebrow">Stay on MedInsight</div>
+      <div className="eyebrow">Stay on Habari Mali</div>
       <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl">Continue reading</h2>
       <p className="mt-2 text-sm text-muted mb-4">
         Related explainers and coverage from our newsroom — no need to leave the site.
@@ -75,7 +75,7 @@ export function ContinueOnMedInsight({
         {articles.map((a) => (
           <li key={a.id} className="border-b border-line pb-3 last:border-0">
             <div className="text-[0.65rem] uppercase tracking-wider text-muted">
-              {a.category?.name || "MedInsight"}
+              {a.category?.name || "Habari Mali"}
             </div>
             <Link
               href={`/article/${a.slug}`}

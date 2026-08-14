@@ -1,4 +1,4 @@
-# MedInsight — Editorial Workflow
+# Habari Mali — Editorial Workflow
 
 ## Status machine
 

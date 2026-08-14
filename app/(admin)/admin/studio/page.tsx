@@ -73,7 +73,7 @@ export default async function AdminStudioPage() {
                 name="linkUrl"
                 type="url"
                 className="mt-1 w-full border border-line px-3 py-2"
-                placeholder="https://medinsight.news/..."
+                placeholder="https://habarimali.news/..."
               />
             </label>
           </div>

@@ -6,7 +6,7 @@ function keyFromSecret() {
   const secret =
     process.env.INTEGRATION_SECRETS_KEY ||
     process.env.NEXTAUTH_SECRET ||
-    "medinsight-dev-only-change-me";
+    "habarimali-dev-only-change-me";
   return createHash("sha256").update(secret).digest();
 }
 

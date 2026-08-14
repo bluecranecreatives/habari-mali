@@ -1,4 +1,4 @@
-# MedInsight — Folder Structure
+# Habari Mali — Folder Structure
 
 ```
 /

@@ -1,6 +1,6 @@
 import type { SocialConnector, SocialPublishInput, SocialPublishResult } from "@/lib/social/types";
 
-/** MedInsight platform → Ayrshare platform slug */
+/** Habari Mali platform → Ayrshare platform slug */
 const AYRSHARE_PLATFORMS: Record<string, string> = {
   X: "twitter",
   LINKEDIN: "linkedin",

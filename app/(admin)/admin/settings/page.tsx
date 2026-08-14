@@ -97,7 +97,7 @@ export default async function AdminSettingsPage() {
               <span>{c.name}</span>
               <span className="text-xs text-muted">
                 human approval {c.requireHumanApproval ? "yes" : "no"} · auto-publish{" "}
-                {c.allowAutoPublish ? "yes" : "no"} · healthcare {c.isHealthcare ? "yes" : "no"}
+                {c.allowAutoPublish ? "yes" : "no"} · extra review {c.isHealthcare ? "yes" : "no"}
               </span>
             </div>
           ))}

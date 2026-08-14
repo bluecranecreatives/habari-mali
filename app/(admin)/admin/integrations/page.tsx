@@ -77,7 +77,7 @@ export default async function AdminIntegrationsPage() {
             <input
               name="from"
               className="mt-2 w-full border border-line px-3 py-2"
-              placeholder="from@medinsight.news (Resend)"
+              placeholder="from@habarimali.news (Resend)"
             />
             <input
               name="profileKey"

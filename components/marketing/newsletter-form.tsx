@@ -19,7 +19,7 @@ export function NewsletterForm({ topics = [] as string[] }: { topics?: string[] 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       setStatus("ok");
-      setMessage("You are subscribed. Welcome to MedInsight.");
+      setMessage("You are subscribed. Welcome to Habari Mali.");
       setEmail("");
     } catch (err) {
       setStatus("error");

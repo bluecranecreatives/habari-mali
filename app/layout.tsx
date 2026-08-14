@@ -23,27 +23,27 @@ const body = Source_Sans_3({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
-    default: "MedInsight — Healthcare news & information",
-    template: "%s · MedInsight",
+    default: "Habari Mali — Property, investment & business news",
+    template: "%s · Habari Mali",
   },
   description:
-    "International healthcare news, medical research, public health, policy, and bingeable fiction from MedInsight.",
-  applicationName: "MedInsight",
+    "Property news, investment briefings, and business coverage for Kenya, East Africa, and global markets.",
+  applicationName: "Habari Mali",
   appleWebApp: {
     capable: true,
-    title: "MedInsight",
+    title: "Habari Mali",
     statusBarStyle: "default",
   },
   openGraph: {
     type: "website",
-    siteName: "MedInsight",
-    title: "MedInsight",
-    description: "Healthcare-first international digital publication.",
+    siteName: "Habari Mali",
+    title: "Habari Mali",
+    description: "Property, investment, and business news for East Africa and global markets.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "MedInsight",
-    description: "Healthcare-first international digital publication.",
+    title: "Habari Mali",
+    description: "Property, investment, and business news for East Africa and global markets.",
   },
 };
 

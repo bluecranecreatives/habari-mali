@@ -1,13 +1,13 @@
-/** MedInsight Plus — small fee, soft advantages. News stays free. */
+/** Habari Mali Plus — small fee, soft advantages. News stays free. */
 export const PLUS_PLAN = {
   id: "plus",
-  name: "MedInsight Plus",
+  name: "Habari Mali Plus",
   /** Display price — Stripe Price ID comes from env/integration */
   priceLabel: "$4.99",
   intervalLabel: "month",
   currency: "usd",
   amountCents: 499,
-  tagline: "Support the newsroom. Read with fewer ads. Get fiction early.",
+  tagline: "Support the newsroom. Read with fewer ads. Get extras early.",
   perks: [
     {
       title: "Fewer ads",
@@ -23,7 +23,7 @@ export const PLUS_PLAN = {
     },
     {
       title: "Support independent coverage",
-      detail: "A small fee that helps keep healthcare news free for everyone else.",
+      detail: "A small fee that helps keep property and business news free for everyone else.",
     },
   ],
 } as const;

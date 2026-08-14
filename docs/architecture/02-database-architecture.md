@@ -1,4 +1,4 @@
-# MedInsight — Database Architecture
+# Habari Mali — Database Architecture
 
 PostgreSQL via Prisma. All primary keys are UUIDs (`uuid()`).
 

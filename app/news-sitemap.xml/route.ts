@@ -18,7 +18,7 @@ export async function GET() {
     <loc>${siteUrl(`/article/${a.slug}`)}</loc>
     <news:news>
       <news:publication>
-        <news:name>MedInsight</news:name>
+        <news:name>Habari Mali</news:name>
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>${(a.publishedAt || a.createdAt).toISOString()}</news:publication_date>

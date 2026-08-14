@@ -1,5 +1,5 @@
-/* MedInsight app shell */
-const CACHE = "medinsight-shell-v1";
+/* Habari Mali app shell */
+const CACHE = "habarimali-shell-v1";
 const SHELL = ["/", "/blog", "/news", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

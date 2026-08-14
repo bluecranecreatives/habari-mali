@@ -16,7 +16,7 @@ function placeholderDataUrl(prompt: string) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs>
   <rect width="1200" height="630" fill="url(#g)"/>
-  <text x="60" y="300" fill="#f8f5f0" font-family="Georgia, serif" font-size="42">MedInsight</text>
+  <text x="60" y="300" fill="#f8f5f0" font-family="Georgia, serif" font-size="42">Habari Mali</text>
   <text x="60" y="360" fill="#d9f3ef" font-family="system-ui,sans-serif" font-size="24">${label}</text>
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -43,7 +43,7 @@ async function generateOpenAIImage(prompt: string, apiKey: string) {
     },
     body: JSON.stringify({
       model: "dall-e-3",
-      prompt: `${prompt}. Editorial healthcare news style, no text, no logos, photorealistic.`,
+      prompt: `${prompt}. Editorial property and business news style, no text, no logos, photorealistic.`,
       size: "1024x1024",
       n: 1,
     }),
@@ -57,7 +57,7 @@ async function generateOpenAIImage(prompt: string, apiKey: string) {
 }
 
 async function fetchUnsplash(prompt: string, accessKey: string) {
-  const q = encodeURIComponent(prompt.split(/[,.]/)[0]?.slice(0, 80) || "healthcare");
+  const q = encodeURIComponent(prompt.split(/[,.]/)[0]?.slice(0, 80) || "property investment");
   const res = await fetch(
     `https://api.unsplash.com/search/photos?query=${q}&per_page=1&orientation=landscape`,
     { headers: { Authorization: `Client-ID ${accessKey}` } },
@@ -80,7 +80,7 @@ async function fetchUnsplash(prompt: string, accessKey: string) {
 }
 
 async function fetchPexels(prompt: string, apiKey: string) {
-  const q = encodeURIComponent(prompt.split(/[,.]/)[0]?.slice(0, 80) || "healthcare");
+  const q = encodeURIComponent(prompt.split(/[,.]/)[0]?.slice(0, 80) || "property investment");
   const res = await fetch(`https://api.pexels.com/v1/search?query=${q}&per_page=1`, {
     headers: { Authorization: apiKey },
   });
@@ -154,7 +154,7 @@ export async function resolveCampaignImage(
   return {
     url: placeholderDataUrl(prompt),
     source: "placeholder",
-    credit: "MedInsight placeholder (add Unsplash/Pexels/OpenAI for real images)",
+    credit: "Habari Mali placeholder (add Unsplash/Pexels/OpenAI for real images)",
     prompt,
   };
 }

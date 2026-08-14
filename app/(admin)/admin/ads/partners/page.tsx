@@ -17,7 +17,7 @@ type Partner = {
 
 const PARTNERS: Partner[] = [
   {
-    name: "Direct sponsorships (MedInsight)",
+    name: "Direct sponsorships (Habari Mali)",
     tier: "1 — Best fit now",
     fit: "Highest CPM for healthcare audiences — hospitals, insurers, healthtech, compliant pharma brand.",
     trafficHint: "Works at any size; sell packages on /advertise",
@@ -137,7 +137,7 @@ export default async function AdPartnersPage() {
           <h1 className="font-[family-name:var(--font-display)] text-4xl">Ad partners</h1>
           <p className="text-sm text-muted mt-1 max-w-2xl">
             Top-paying partners for a healthcare news platform — prioritized by brand safety and
-            realistic MedInsight fit. Direct + AdSense first; premium networks when traffic qualifies.
+            realistic Habari Mali fit. Direct + AdSense first; premium networks when traffic qualifies.
           </p>
         </div>
         <div className="flex gap-2 text-xs">
@@ -207,7 +207,7 @@ export default async function AdPartnersPage() {
                 <dd>{p.payout}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs uppercase tracking-wider text-muted">How to wire on MedInsight</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted">How to wire on Habari Mali</dt>
                 <dd className="mt-1">{p.wireIn}</dd>
               </div>
             </dl>

@@ -8,10 +8,9 @@ import { getReaderMembership } from "@/lib/billing/membership";
 const staticLinks = [
   { href: "/news", label: "News" },
   { href: "/blog", label: "Blog" },
-  { href: "/category/healthcare", label: "Healthcare" },
-  { href: "/category/medical-research", label: "Research" },
-  { href: "/category/ai-healthcare", label: "AI & Health" },
-  { href: "/category/wellness", label: "Wellness" },
+  { href: "/category/property", label: "Property" },
+  { href: "/category/investment", label: "Investment" },
+  { href: "/category/markets", label: "Markets" },
   { href: "/category/business", label: "Business" },
   { href: "/directory", label: "Directory" },
   { href: "/newsletter", label: "Newsletter" },
@@ -45,16 +44,16 @@ export async function SiteHeader() {
       <div className="container-site py-3 flex items-center justify-between gap-4">
         <Link href="/" className="group">
           <div className="font-[family-name:var(--font-display)] text-2xl md:text-3xl tracking-tight text-ink">
-            MedInsight
+            Habari Mali
           </div>
           <div className="text-[0.65rem] uppercase tracking-[0.18em] text-muted group-hover:text-teal-deep transition-colors">
-            News · Insights · Fiction
+            Property · Investment · Business
           </div>
         </Link>
         <div className="flex items-center gap-3 text-sm font-[family-name:var(--font-body)]">
           <LocationPicker currentLabel={loc.label} compact />
           {member.isPlus ? (
-            <Link href="/plus" className="text-accent text-xs uppercase tracking-wider" title="MedInsight Plus">
+            <Link href="/plus" className="text-accent text-xs uppercase tracking-wider" title="Habari Mali Plus">
               Plus
             </Link>
           ) : (
@@ -98,10 +97,10 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line bg-ink text-paper">
       <div className="container-site py-12 grid gap-8 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="font-[family-name:var(--font-display)] text-3xl">MedInsight</div>
+          <div className="font-[family-name:var(--font-display)] text-3xl">Habari Mali</div>
           <p className="mt-3 max-w-md text-sm text-paper/75 leading-relaxed">
-            An international digital publication focused on healthcare, medical research, policy,
-            and related news—built for clarity, attribution, and editorial accountability.
+            Property news, investment briefings, and business coverage for Kenya, East Africa,
+            and global markets—built for clarity, attribution, and editorial accountability.
           </p>
         </div>
         <div>
@@ -109,10 +108,10 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-paper/85">
             <li><Link href="/news">News</Link></li>
             <li><Link href="/blog">Blog</Link></li>
-            <li><Link href="/category/healthcare">Healthcare</Link></li>
-            <li><Link href="/category/medical-research">Research</Link></li>
+            <li><Link href="/category/property">Property</Link></li>
+            <li><Link href="/category/investment">Investment</Link></li>
             <li><Link href="/newsletter">Newsletter</Link></li>
-            <li><Link href="/plus">MedInsight Plus</Link></li>
+            <li><Link href="/plus">Habari Mali Plus</Link></li>
             <li><Link href="/directory">Directory</Link></li>
           </ul>
         </div>
@@ -122,7 +121,7 @@ export function SiteFooter() {
             <li><Link href="/editorial-policy">Editorial Policy</Link></li>
             <li><Link href="/ai-usage-policy">AI Usage Policy</Link></li>
             <li><Link href="/corrections-policy">Corrections</Link></li>
-            <li><Link href="/medical-disclaimer">Medical Disclaimer</Link></li>
+            <li><Link href="/investment-disclaimer">Investment Disclaimer</Link></li>
             <li><Link href="/privacy">Privacy</Link></li>
             <li><Link href="/terms">Terms</Link></li>
             <li><Link href="/cookies">Cookies</Link></li>
@@ -133,8 +132,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-paper/15">
         <div className="container-site py-4 text-xs text-paper/55 flex flex-wrap gap-3 justify-between">
-          <span>© {new Date().getFullYear()} MedInsight. medinsight.news</span>
-          <span>News and education — not medical advice.</span>
+          <span>© {new Date().getFullYear()} Habari Mali. habarimali.news</span>
+          <span>News and education — not investment advice.</span>
         </div>
       </div>
     </footer>

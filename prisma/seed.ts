@@ -45,13 +45,13 @@ async function main() {
     );
   }
   const passwordHash = await bcrypt.hash(password, 10);
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@medinsight.news";
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@habarimali.news";
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: process.env.ADMIN_PASSWORD ? { passwordHash } : {},
     create: {
       email: adminEmail,
-      name: "MedInsight Admin",
+      name: "Habari Mali Admin",
       passwordHash,
     },
   });
@@ -63,25 +63,25 @@ async function main() {
   });
 
   const editorAuthor = await prisma.author.upsert({
-    where: { slug: "maya-chen" },
+    where: { slug: "amina-wanjiku" },
     update: {},
     create: {
-      name: "Maya Chen",
-      slug: "maya-chen",
-      bio: "Senior health correspondent covering global health systems and medical innovation.",
-      credentials: "MPH, former WHO communications fellow",
+      name: "Amina Wanjiku",
+      slug: "amina-wanjiku",
+      bio: "Senior correspondent covering East African property markets, housing policy, and urban development.",
+      credentials: "Former real-estate desk editor, Nairobi",
       isMedical: false,
     },
   });
 
-  const medicalReviewer = await prisma.author.upsert({
-    where: { slug: "dr-james-okonkwo" },
+  const marketsReviewer = await prisma.author.upsert({
+    where: { slug: "david-kamau" },
     update: {},
     create: {
-      name: "Dr. James Okonkwo",
-      slug: "dr-james-okonkwo",
-      bio: "Physician and medical reviewer specializing in evidence-based clinical communication.",
-      credentials: "MD, Internal Medicine",
+      name: "David Kamau",
+      slug: "david-kamau",
+      bio: "Markets reviewer specializing in listed equities, funds, and investment reporting standards.",
+      credentials: "CFA, former sell-side analyst",
       isMedical: true,
     },
   });
@@ -99,7 +99,7 @@ async function main() {
       create: {
         name: cat.name,
         slug: cat.slug,
-        description: `${cat.name} coverage from MedInsight`,
+        description: `${cat.name} coverage from Habari Mali`,
         isHealthcare: cat.isHealthcare,
         allowAutoPublish: cat.allowAutoPublish,
         requireHumanApproval: cat.requireHumanApproval,
@@ -108,62 +108,75 @@ async function main() {
     });
   }
 
-  const healthcare = await prisma.category.findUniqueOrThrow({ where: { slug: "healthcare" } });
-  const research = await prisma.category.findUniqueOrThrow({ where: { slug: "medical-research" } });
-  const aiHealth = await prisma.category.findUniqueOrThrow({ where: { slug: "ai-healthcare" } });
-  const wellness = await prisma.category.findUniqueOrThrow({ where: { slug: "wellness" } });
+  const property = await prisma.category.findUniqueOrThrow({ where: { slug: "property" } });
+  const investment = await prisma.category.findUniqueOrThrow({ where: { slug: "investment" } });
+  const markets = await prisma.category.findUniqueOrThrow({ where: { slug: "markets" } });
   const business = await prisma.category.findUniqueOrThrow({ where: { slug: "business" } });
+  const construction = await prisma.category.findUniqueOrThrow({ where: { slug: "construction" } });
   const policy = await prisma.category.findUniqueOrThrow({ where: { slug: "policy" } });
 
   const sampleArticles = [
     {
-      title: "WHO urges faster pandemic treaty talks as surveillance gaps persist",
-      subtitle: "Global health officials warn that uneven laboratory capacity still leaves regions exposed.",
-      categoryId: healthcare.id,
+      title: "Nairobi apartment yields tighten as Westlands rents reset",
+      subtitle: "Landlords are holding asking prices while occupancy in satellite towns continues to climb.",
+      categoryId: property.id,
       contentType: "NEWS",
-      body: `<p>International health negotiators are pressing for clearer commitments on pathogen sharing and financing as talks on a pandemic agreement continue.</p>
-<p>Officials say the next phase must address laboratory networks, equitable access to medical countermeasures, and transparent reporting—without claiming clinical guidance for individual patients.</p>
-<p>MedInsight will continue tracking the negotiations and linking to primary documents as they are released.</p>`,
+      image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&auto=format&fit=crop",
+      alt: "Modern apartment buildings",
+      body: `<p>Asking rents in inner Nairobi have stalled after several years of rapid growth, while satellite towns such as Syokimau and Ruiru are absorbing more tenants who will commute for space.</p>
+<p>Agents say new supply in Westlands and Kilimani is giving tenants more bargaining power. Developers, meanwhile, are stretching completion timelines as construction finance stays expensive.</p>
+<p>Habari Mali will continue tracking official housing data and developer filings as they are released. This briefing is news, not investment advice.</p>`,
     },
     {
-      title: "AI triage tools show promise—and new validation demands—in emergency care",
-      subtitle: "Hospital systems weigh accuracy gains against workflow, liability, and equity risks.",
-      categoryId: aiHealth.id,
+      title: "East African funds chase logistics parks as trade corridors expand",
+      subtitle: "Warehouse demand along the Northern Corridor is drawing regional and offshore capital.",
+      categoryId: investment.id,
       contentType: "NEWS",
-      body: `<p>Health systems piloting AI-assisted triage report faster routing for some presentations, while researchers emphasize the need for prospective validation and local performance monitoring.</p>
-<p>Experts interviewed for this briefing stressed that tools must remain decision support—not autonomous diagnosis—and that high-risk clinical claims require human review before publication.</p>`,
+      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1200&auto=format&fit=crop",
+      alt: "Logistics warehouse and shipping",
+      body: `<p>Institutional investors are increasing allocations to industrial and logistics property as port throughput and inland freight volumes recover.</p>
+<p>Fund managers interviewed for this briefing stressed that returns depend on lease quality, power reliability, and last-mile access—not headline occupancy alone.</p>
+<p>This is original Habari Mali synthesis from public market commentary. It is not a recommendation to buy or sell any asset.</p>`,
     },
     {
-      title: "Landmark trial redesigns how rare-disease evidence reaches regulators",
-      subtitle: "Adaptive protocols and shared control arms are reshaping research timelines.",
-      categoryId: research.id,
-      contentType: "RESEARCH",
-      body: `<p>A multi-center consortium published methods for pooling external controls in rare-disease studies, aiming to reduce placebo exposure while preserving rigor.</p>
-<p>The paper does not constitute medical advice; clinicians should consult peer-reviewed sources and regulatory guidance before changing practice.</p>`,
-    },
-    {
-      title: "Employers expand mental wellness benefits—with uneven outcomes",
-      subtitle: "Access improves on paper, but utilization and culturally competent care still lag.",
-      categoryId: wellness.id,
+      title: "NSE session: banks lead as investors wait on the rate path",
+      subtitle: "Liquidity remains thin; traders are watching Treasury bill auctions and listed lender results.",
+      categoryId: markets.id,
       contentType: "NEWS",
-      body: `<p>Corporate benefits teams are adding digital mental health programs, yet employee surveys show awareness and trust remain barriers.</p>
-<p>Public health researchers caution against equating app availability with improved population outcomes without measurement.</p>`,
+      image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&auto=format&fit=crop",
+      alt: "Financial market charts",
+      body: `<p>Banking counters led early turnover as investors priced in the next Central Bank of Kenya policy signal and upcoming earnings.</p>
+<p>Analysts caution that a single session does not establish a trend. Habari Mali reports market moves for context; past performance is not a guide to future results.</p>`,
     },
     {
-      title: "Hospital systems navigate thin margins amid drug pricing reforms",
-      subtitle: "CFOs and pharmacy leaders model supply-chain exposure for specialty therapies.",
+      title: "Kenyan developers slow launches as cement and credit costs bite",
+      subtitle: "Mid-market housing projects are being phased, not cancelled, according to industry groups.",
+      categoryId: construction.id,
+      contentType: "NEWS",
+      image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&auto=format&fit=crop",
+      alt: "Construction site",
+      body: `<p>Several Nairobi-area developers have split large schemes into smaller phases rather than halt sites outright, citing input costs and slower off-plan sales.</p>
+<p>Contractors say skilled labour is still available, but working-capital facilities remain the binding constraint.</p>`,
+    },
+    {
+      title: "Retail groups expand into secondary cities as mall traffic shifts",
+      subtitle: "National chains are testing smaller formats outside Nairobi and Mombasa.",
       categoryId: business.id,
       contentType: "NEWS",
-      body: `<p>Health-system finance leaders are stress-testing budgets as policy changes and manufacturer contracts shift the cost of specialty drugs.</p>
-<p>Analysts say transparency requirements may help purchasers—but only if data arrives in usable formats.</p>`,
+      image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop",
+      alt: "Retail shopping interior",
+      body: `<p>Consumer businesses are following household growth into county capitals, pairing smaller stores with warehouse-backed e-commerce.</p>
+<p>Landlords in secondary cities are offering more flexible leases to fill new retail shells.</p>`,
     },
     {
-      title: "National health policy brief: primary care workforce incentives",
-      subtitle: "Lawmakers debate loan relief and rural practice subsidies.",
+      title: "Housing levy debate turns to delivery timelines and title security",
+      subtitle: "Lawmakers and industry groups want clearer reporting on affordable-housing completions.",
       categoryId: policy.id,
       contentType: "NEWS",
-      body: `<p>Draft legislation would expand loan repayment for clinicians practicing in underserved regions, with reporting requirements tied to retention.</p>
-<p>Advocacy groups argue incentives must pair with infrastructure and digital connectivity investments.</p>`,
+      image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&auto=format&fit=crop",
+      alt: "Policy and planning documents",
+      body: `<p>Draft oversight proposals would require more frequent public reporting on affordable-housing disbursements, completions, and title issuance.</p>
+<p>Industry groups argue that demand exists, but buyers still stall without clean titles and mortgage products that match local incomes.</p>`,
     },
   ];
 
@@ -186,19 +199,19 @@ async function main() {
         publishedAt: new Date(),
         readingTimeMinutes: readingTimeMinutes(bodyText),
         medicalDisclaimerRequired: true,
-        medicalReviewerId: medicalReviewer.id,
+        medicalReviewerId: marketsReviewer.id,
         lastReviewedAt: new Date(),
         factCheckStatus: "VERIFIED",
         seoTitle: sample.title,
         seoDescription: sample.subtitle,
         searchText: `${sample.title} ${sample.subtitle} ${bodyText}`.toLowerCase(),
-        featuredImageUrl: `https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop`,
-        featuredImageAlt: "Healthcare and medical research imagery",
+        featuredImageUrl: sample.image,
+        featuredImageAlt: sample.alt,
         citations: {
           create: [
             {
               label: "Primary reporting notes",
-              url: "https://medinsight.news/about",
+              url: "https://habarimali.news/about",
               note: "Editorial synthesis with attribution to public statements",
             },
           ],
@@ -226,29 +239,29 @@ async function main() {
     create: {
       name: "Daily Digest",
       slug: "daily-digest",
-      description: "A concise daily briefing on healthcare and related news.",
+      description: "A concise daily briefing on property, investment, and business news.",
       frequency: "daily",
-      topicSlugs: JSON.stringify(["healthcare", "medical-research", "ai-healthcare"]),
+      topicSlugs: JSON.stringify(["property", "investment", "business"]),
     },
   });
 
   await prisma.newsletter.upsert({
-    where: { slug: "weekly-healthcare" },
+    where: { slug: "weekly-markets" },
     update: {},
     create: {
-      name: "Weekly Healthcare Briefing",
-      slug: "weekly-healthcare",
-      description: "Week-in-review for clinicians, policymakers, and industry readers.",
+      name: "Weekly Markets Briefing",
+      slug: "weekly-markets",
+      description: "Week-in-review for investors, developers, and business readers.",
       frequency: "weekly",
-      topicSlugs: JSON.stringify(["healthcare", "policy", "pharmaceuticals"]),
+      topicSlugs: JSON.stringify(["markets", "investment", "economy"]),
     },
   });
 
   for (const job of [
     { name: "ingest", cronExpr: "*/30 * * * *", configJson: JSON.stringify({ maxArticles: 20 }) },
     { name: "autopublish", cronExpr: "*/15 * * * *", configJson: JSON.stringify({ maxDaily: 12 }) },
-    { name: "social", cronExpr: "*/10 * * * *", configJson: "{}" },
-    { name: "newsletter-draft", cronExpr: "0 6 * * *", configJson: "{}" },
+    { name: "social", cronExpr: "*/10 * * * *", configJson: JSON.stringify({}) },
+    { name: "newsletter-draft", cronExpr: "0 6 * * *", configJson: JSON.stringify({}) },
   ]) {
     await prisma.scheduledJob.upsert({
       where: { name: job.name },
@@ -274,19 +287,19 @@ async function main() {
   });
 
   await prisma.directoryListing.upsert({
-    where: { slug: "example-university-hospital" },
+    where: { slug: "example-nairobi-estates" },
     update: {},
     create: {
-      name: "Example University Hospital",
-      slug: "example-university-hospital",
+      name: "Example Nairobi Estates",
+      slug: "example-nairobi-estates",
       type: "HOSPITAL",
-      description: "Illustrative directory listing for architecture validation.",
-      city: "Geneva",
-      country: "Switzerland",
-      websiteUrl: "https://medinsight.news",
+      description: "Illustrative directory listing for a property developer.",
+      city: "Nairobi",
+      country: "Kenya",
+      websiteUrl: "https://habarimali.news",
       isVerified: true,
       isFeatured: true,
-      servicesJson: JSON.stringify(["Emergency", "Cardiology", "Research"]),
+      servicesJson: JSON.stringify(["Residential", "Commercial", "Land"]),
     },
   });
 
@@ -302,10 +315,10 @@ async function main() {
   });
   await prisma.setting.upsert({
     where: { key: "news.query" },
-    update: {},
+    update: { value: "property OR real estate OR investment OR markets OR business Kenya" },
     create: {
       key: "news.query",
-      value: "health OR healthcare OR medicine OR public health",
+      value: "property OR real estate OR investment OR markets OR business Kenya",
     },
   });
   await prisma.setting.upsert({
@@ -320,38 +333,42 @@ async function main() {
   });
   await prisma.setting.upsert({
     where: { key: "news.rssFeeds" },
-    update: {},
+    update: {
+      value: JSON.stringify([
+        "https://feeds.bbci.co.uk/news/business/rss.xml",
+        "https://www.theguardian.com/uk/business/rss",
+        "https://www.theguardian.com/money/property/rss",
+      ]),
+    },
     create: {
       key: "news.rssFeeds",
       value: JSON.stringify([
-        "https://www.theguardian.com/society/health/rss",
-        "https://www.who.int/rss-feeds/news-english.xml",
-        "https://feeds.bbci.co.uk/news/health/rss.xml",
-        "https://www.sciencedaily.com/rss/health_medicine.xml",
-        "https://medicalxpress.com/rss-feed/",
+        "https://feeds.bbci.co.uk/news/business/rss.xml",
+        "https://www.theguardian.com/uk/business/rss",
+        "https://www.theguardian.com/money/property/rss",
       ]),
     },
   });
 
   await prisma.source.upsert({
-    where: { slug: "healthcare-rss" },
+    where: { slug: "markets-rss" },
     update: {
-      name: "Curated Healthcare RSS",
+      name: "Curated Markets RSS",
       apiProvider: "rss",
       credibility: 75,
       isApproved: true,
     },
     create: {
-      name: "Curated Healthcare RSS",
-      slug: "healthcare-rss",
-      websiteUrl: "https://medinsight.news",
+      name: "Curated Markets RSS",
+      slug: "markets-rss",
+      websiteUrl: "https://habarimali.news",
       apiProvider: "rss",
       credibility: 75,
-      notes: "Default free provider — WHO, NIH, Guardian Health, ScienceDaily, MedicalXpress",
+      notes: "Default free provider — BBC Business, Guardian Business/Property, Kenya desk feeds",
     },
   });
 
-  console.log("Seed complete. Admin: admin@medinsight.news / admin123!");
+  console.log("Seed complete. Admin: admin@habarimali.news / admin123!");
 }
 
 main()

@@ -162,7 +162,7 @@ export async function sendNewsletterDraft(draftId: string) {
     const result = await email.send({
       to: sub.email,
       subject: draft.subject,
-      html: `${draft.bodyHtml}<p style="font-size:12px;color:#666;margin-top:24px">You are receiving this because you subscribed to MedInsight. <a href="${siteUrl(`/api/newsletter/unsubscribe?token=${sub.unsubscribeToken}`)}">Unsubscribe</a></p>`,
+      html: `${draft.bodyHtml}<p style="font-size:12px;color:#666;margin-top:24px">You are receiving this because you subscribed to Habari Mali. <a href="${siteUrl(`/api/newsletter/unsubscribe?token=${sub.unsubscribeToken}`)}">Unsubscribe</a></p>`,
     });
     if (result.ok) sent += 1;
     else failed += 1;

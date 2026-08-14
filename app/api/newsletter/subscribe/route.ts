@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         const confirmUrl = siteUrl(`/api/newsletter/confirm?token=${row.unsubscribeToken}`);
         await emailProvider.send({
           to: email,
-          subject: "Confirm your MedInsight newsletter subscription",
+          subject: "Confirm your Habari Mali newsletter subscription",
           html: `<p>Please confirm your subscription:</p><p><a href="${confirmUrl}">Confirm email</a></p><p>If you did not request this, ignore this message.</p>`,
         });
       } catch {

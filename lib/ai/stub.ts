@@ -3,16 +3,15 @@ import { slugify } from "@/lib/utils";
 import type { AIService, SocialPlatform } from "@/lib/ai/types";
 
 const RISK_KEYWORDS = [
-  { type: "medication", pattern: /\b(dose|dosage|mg\b|prescription drug|take this pill)\b/i },
-  { type: "treatment", pattern: /\b(cure|treat with|therapy protocol|you should take)\b/i },
-  { type: "diagnosis", pattern: /\b(you have|diagnos(?:e|is)|self-check for)\b/i },
-  { type: "emergency", pattern: /\b(call emergency|life-threatening|seek ER|overdose)\b/i },
+  { type: "advice", pattern: /\b(buy now|guaranteed return|can't lose|must invest|price target you should)\b/i },
+  { type: "security", pattern: /\b(inside information|tip to buy|guaranteed yield|risk-free return)\b/i },
+  { type: "valuation", pattern: /\b(will double|sure profit|cannot fail)\b/i },
 ];
 
 function detectRisk(text: string) {
   const hits = RISK_KEYWORDS.filter((k) => k.pattern.test(text)).map((k) => k.type);
   const claimRisk =
-    hits.length === 0 ? "NONE" : hits.includes("emergency") || hits.includes("medication")
+    hits.length === 0 ? "NONE" : hits.includes("advice") || hits.includes("security")
       ? "CRITICAL"
       : hits.length > 1
         ? "HIGH"
@@ -23,16 +22,20 @@ function detectRisk(text: string) {
 function classifyFromText(title: string, description = "") {
   const text = `${title} ${description}`.toLowerCase();
   let categorySlug = "news";
-  if (text.includes("ai") || text.includes("artificial intelligence")) categorySlug = "ai-healthcare";
-  else if (text.includes("pharma") || text.includes("drug")) categorySlug = "pharmaceuticals";
-  else if (text.includes("hospital")) categorySlug = "hospitals-systems";
-  else if (text.includes("research") || text.includes("trial") || text.includes("study"))
-    categorySlug = "medical-research";
-  else if (text.includes("policy") || text.includes("law")) categorySlug = "policy";
-  else if (text.includes("nutrition") || text.includes("diet")) categorySlug = "nutrition";
-  else if (text.includes("wellness") || text.includes("mental")) categorySlug = "wellness";
-  else if (text.includes("business") || text.includes("market")) categorySlug = "business";
-  else if (text.includes("health")) categorySlug = "healthcare";
+  if (text.includes("property") || text.includes("real estate") || text.includes("housing") || text.includes("rent"))
+    categorySlug = "property";
+  else if (text.includes("nse") || text.includes("stock") || text.includes("share") || text.includes("equity"))
+    categorySlug = "markets";
+  else if (text.includes("invest") || text.includes("fund") || text.includes("private equity"))
+    categorySlug = "investment";
+  else if (text.includes("construction") || text.includes("developer") || text.includes("cement"))
+    categorySlug = "construction";
+  else if (text.includes("land") || text.includes("title deed") || text.includes("acre")) categorySlug = "land";
+  else if (text.includes("policy") || text.includes("law") || text.includes("levy")) categorySlug = "policy";
+  else if (text.includes("finance") || text.includes("bank") || text.includes("loan") || text.includes("mortgage"))
+    categorySlug = "finance";
+  else if (text.includes("economy") || text.includes("inflation") || text.includes("gdp")) categorySlug = "economy";
+  else if (text.includes("business") || text.includes("market") || text.includes("trade")) categorySlug = "business";
 
   const { hits, claimRisk } = detectRisk(text);
   return {
@@ -45,7 +48,7 @@ function classifyFromText(title: string, description = "") {
           .slice(0, 8),
       ),
     ),
-    contentType: categorySlug === "medical-research" ? "RESEARCH" : "NEWS",
+    contentType: categorySlug === "markets" || categorySlug === "investment" ? "NEWS" : "NEWS",
     claimRisk,
     requiresHumanApproval: true,
     highRiskClaimTypes: hits,
@@ -62,8 +65,8 @@ export class StubProvider implements AIService {
     const title = input.headline.replace(/\s+/g, " ").trim();
     const summary =
       input.sourceSummary?.replace(/\s+/g, " ").trim() ||
-      "A developing story in healthcare and related policy.";
-    const subtitle = "MedInsight briefing: what happened, why it matters, and what to watch next.";
+      "A developing story in property, investment, or business.";
+    const subtitle = "Habari Mali briefing: what happened, why it matters, and what to watch next.";
     const host = (() => {
       try {
         return new URL(input.sourceUrl).hostname.replace(/^www\./, "");
@@ -73,14 +76,14 @@ export class StubProvider implements AIService {
     })();
 
     // Fully rewritten framing — not a close paraphrase of any single outlet's lede.
-    const body = `<p><strong>What happened.</strong> Early reporting from ${host} describes a development that MedInsight is briefing for international and local readers: ${summary}</p>
+    const body = `<p><strong>What happened.</strong> Early reporting from ${host} describes a development that Habari Mali is briefing for international and local readers: ${summary}</p>
 <h2>Why it matters</h2>
-<p>This sits at the intersection of healthcare delivery, policy, and public understanding. Practical questions are who is affected, what decisions may follow, and how reliable the early reporting appears to be.</p>
+<p>This sits at the intersection of property markets, investment, and business. Practical questions are who is affected, what decisions may follow, and how reliable the early reporting appears to be.</p>
 <h2>Context</h2>
-<p>MedInsight produces an original briefing from publicly available headline and summary metadata. We do not scrape or republish the full copyrighted article. Under common-law fair dealing / fair use principles we use short factual reporting as the basis for a transformative summary, with clear attribution and a link to the primary publisher.</p>
+<p>Habari Mali produces an original briefing from publicly available headline and summary metadata. We do not scrape or republish the full copyrighted article. Under common-law fair dealing / fair use principles we use short factual reporting as the basis for a transformative summary, with clear attribution and a link to the primary publisher.</p>
 <ul>
 <li>Confirm whether the story rests on official statements, peer-reviewed evidence, or early claims.</li>
-<li>Separate policy or business implications from clinical advice — this briefing is news/education, not medical advice.</li>
+<li>Separate market commentary from personal advice — this briefing is news/education, not investment advice.</li>
 <li>Watch for follow-up documents, regulator responses, or corrected figures.</li>
 </ul>
 <h2>What to watch next</h2>
@@ -110,7 +113,7 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
       seoTitle: input.title.slice(0, 60),
       seoDescription: plain.slice(0, 155),
       slug: slugify(input.title).slice(0, 80),
-      socialCaption: `${input.title} — MedInsight`,
+      socialCaption: `${input.title} — Habari Mali`,
     };
   }
 
@@ -122,15 +125,15 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
   }) {
     switch (input.platform) {
       case "LINKEDIN":
-        return `${input.title}\n\n${input.excerpt}\n\nRead on MedInsight: ${input.url}\n\n#Healthcare #PublicHealth`;
+        return `${input.title}\n\n${input.excerpt}\n\nRead on Habari Mali: ${input.url}\n\n#Property #Investment #Business`;
       case "X":
         return `${input.title.slice(0, 200)}\n${input.url}`;
       case "INSTAGRAM":
-        return `${input.title}\n\n${input.excerpt}\n\nLink in bio · MedInsight`;
+        return `${input.title}\n\n${input.excerpt}\n\nLink in bio · Habari Mali`;
       case "FACEBOOK":
         return `${input.title}\n\n${input.excerpt}\n\nFull story: ${input.url}`;
       case "WHATSAPP":
-        return `MedInsight: ${input.title}\n${input.url}`;
+        return `Habari Mali: ${input.title}\n${input.url}`;
       case "TELEGRAM":
         return `<b>${input.title}</b>\n${input.excerpt}\n${input.url}`;
       default:
@@ -168,7 +171,7 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
       return {
         text: s,
         needsVerification: risky,
-        reason: risky ? "Absolute or medical-outcome language requires sourcing" : "Routine claim",
+        reason: risky ? "Absolute or guaranteed-return language requires sourcing" : "Routine claim",
       };
     });
     return {
@@ -184,8 +187,8 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
       .map((a) => `<li><a href="${a.url}"><strong>${a.title}</strong></a> — ${a.excerpt}</li>`)
       .join("");
     return {
-      subject: `MedInsight briefing: ${input.articles[0]?.title ?? "Today's healthcare stories"}`,
-      bodyHtml: `<h1>MedInsight Digest</h1><ul>${items}</ul><p>This newsletter is informational and not medical advice.</p>`,
+      subject: `Habari Mali briefing: ${input.articles[0]?.title ?? "Today's market stories"}`,
+      bodyHtml: `<h1>Habari Mali Digest</h1><ul>${items}</ul><p>This newsletter is informational and not investment advice.</p>`,
     };
   }
 
@@ -214,8 +217,8 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
         a: await this.summarizeArticle(input.body || input.title),
       },
       {
-        q: "Is this medical advice?",
-        a: "No. MedInsight publishes news and educational information, not personalized medical advice.",
+        q: "Is this investment advice?",
+        a: "No. Habari Mali publishes news and educational information, not personalized investment advice.",
       },
     ];
   }
@@ -233,9 +236,9 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
       "WHATSAPP",
       "TELEGRAM",
     ];
-    const title = input.brief.split(/[.!\n]/)[0]?.trim().slice(0, 90) || "MedInsight update";
+    const title = input.brief.split(/[.!\n]/)[0]?.trim().slice(0, 90) || "Habari Mali update";
     const excerpt = input.brief.slice(0, 220);
-    const url = input.linkUrl || "https://medinsight.news";
+    const url = input.linkUrl || "https://habarimali.news";
     const variants: { platform: SocialPlatform; content: string }[] = [];
     for (const platform of platforms) {
       variants.push({
@@ -245,7 +248,7 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
     }
     return {
       title,
-      imagePrompt: `Editorial healthcare photography, clean and trustworthy, related to: ${title}. No text overlay, no logos, photorealistic.`,
+      imagePrompt: `Editorial property and business photography, clean and trustworthy, related to: ${title}. No text overlay, no logos, photorealistic.`,
       variants,
     };
   }
@@ -274,7 +277,7 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
         `A note appeared where it shouldn’t. Three words. A time. A name she wasn’t ready to say out loud.`,
         `She chose the wrong door on purpose. That’s how stories — and dopamine — work.`,
       ],
-      imagePrompt: `Cinematic night hospital corridor, moody teal and amber light, solitary figure in scrubs walking away, shallow depth of field, photorealistic, no text, no logos. Tone: ${input.tone || "tense, addictive thriller"}`,
+      imagePrompt: `Cinematic Nairobi skyline at dusk, glass towers and construction cranes, moody teal and amber light, shallow depth of field, photorealistic, no text, no logos. Tone: ${input.tone || "tense, addictive thriller"}`,
       seriesTitleSuggestion: series,
       tags: ["fiction", "thriller", "binge", "series"],
     };

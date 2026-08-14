@@ -34,8 +34,8 @@ export default async function NewsPage({ searchParams }: Props) {
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-5xl">Latest news</h1>
           <p className="mt-3 text-muted max-w-2xl">
-            For you mixes local stories for your detected location with international healthcare
-            coverage. Switch tabs or change location anytime.
+            For you mixes local stories for your detected location with international property,
+            investment, and business coverage. Switch tabs or change location anytime.
           </p>
         </div>
         <LocationPicker currentLabel={loc.label} />

@@ -1,4 +1,4 @@
-# MedInsight — Security Architecture
+# Habari Mali — Security Architecture
 
 - NextAuth credentials sessions; secure cookies
 - RBAC middleware on `/admin` and admin APIs

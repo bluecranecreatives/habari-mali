@@ -8,7 +8,7 @@ import { PlusCheckoutForm } from "@/components/billing/plus-checkout-form";
 import { ManageBillingButton } from "@/components/billing/manage-billing-button";
 
 export const metadata: Metadata = {
-  title: "MedInsight Plus",
+  title: "Habari Mali Plus",
   description: PLUS_PLAN.tagline,
 };
 
@@ -35,7 +35,7 @@ export default async function PlusPage({
         <span className="text-muted">/ {PLUS_PLAN.intervalLabel}</span>
       </div>
       <p className="mt-2 text-sm text-muted">
-        Cancel anytime. Healthcare <strong className="text-ink">news stays free</strong> for everyone —
+        Cancel anytime. Property and business <strong className="text-ink">news stays free</strong> for everyone —
         Plus is optional support with a few comforts.
       </p>
 

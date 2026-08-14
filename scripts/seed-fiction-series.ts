@@ -218,7 +218,7 @@ async function main() {
     create: {
       name: "Blog",
       slug: "blog",
-      description: "Insights, explainers, and serialized fiction from MedInsight",
+      description: "Insights, explainers, and serialized fiction from Habari Mali",
       isHealthcare: false,
       allowAutoPublish: false,
       requireHumanApproval: true,

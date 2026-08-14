@@ -94,7 +94,7 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     category: "news",
     name: "The Guardian Open Platform",
     driver: "guardian",
-    description: "Healthcare news ingest",
+    description: "Property, investment, and business news ingest",
     fields: [{ key: "apiKey", label: "API key", secret: true }],
   },
   {
@@ -110,7 +110,7 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     category: "news",
     name: "RSS feeds",
     driver: "rss",
-    description: "Free curated healthcare RSS (no key)",
+    description: "Free curated property, investment, and business RSS (no key)",
     fields: [
       {
         key: "feeds",
@@ -128,7 +128,7 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     description: "Transactional email / newsletter delivery",
     fields: [
       { key: "apiKey", label: "API key", secret: true },
-      { key: "from", label: "From address", config: true, placeholder: "editorial@medinsight.news" },
+      { key: "from", label: "From address", config: true, placeholder: "editorial@habarimali.news" },
     ],
   },
   {
@@ -161,7 +161,7 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     category: "billing",
     name: "Stripe",
     driver: "stripe",
-    description: "MedInsight Plus subscriptions (Checkout + Customer Portal)",
+    description: "Habari Mali Plus subscriptions (Checkout + Customer Portal)",
     fields: [
       { key: "secretKey", label: "Secret key", secret: true, placeholder: "sk_live_… or sk_test_…" },
       { key: "webhookSecret", label: "Webhook signing secret", secret: true, placeholder: "whsec_…" },

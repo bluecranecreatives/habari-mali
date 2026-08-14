@@ -1,11 +1,11 @@
-# MedInsight — System Architecture
+# Habari Mali — System Architecture
 
-**Brand:** MedInsight · **Domain:** medinsight.news  
+**Brand:** Habari Mali · **Domain:** habarimali.news  
 **Stack:** Next.js 15 (App Router), TypeScript, Tailwind CSS, PostgreSQL (Prisma), NextAuth, provider-agnostic adapters
 
 ## Overview
 
-MedInsight is a healthcare-first international digital publishing platform. Healthcare is the primary vertical; the category system is dynamic and not hard-limited to health.
+Habari Mali is a property, investment, and business digital publishing platform. Property and markets are the primary verticals; the category system is dynamic.
 
 ## High-level components
 

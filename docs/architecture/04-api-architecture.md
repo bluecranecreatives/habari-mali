@@ -1,4 +1,4 @@
-# MedInsight — API Architecture
+# Habari Mali — API Architecture
 
 ## Public
 

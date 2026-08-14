@@ -46,7 +46,7 @@ async function fictionViaChat(
         String(parsed.imagePrompt || "").trim() ||
         `Cinematic moody scene for: ${parsed.headline}. Photorealistic, no text, no logos.`,
       seriesTitleSuggestion: String(
-        parsed.seriesTitleSuggestion || input.seriesTitle || "MedInsight Fiction",
+        parsed.seriesTitleSuggestion || input.seriesTitle || "Habari Mali Fiction",
       ),
       tags: Array.isArray(parsed.tags) ? parsed.tags.map(String).slice(0, 8) : ["fiction"],
     };
@@ -95,8 +95,8 @@ async function newsletterViaChat(
   input: Parameters<AIService["generateNewsletter"]>[0],
 ) {
   const content = await chat(
-    `Write a MedInsight healthcare newsletter. Return JSON only: { "subject": string, "bodyHtml": string }.
-Include a short intro, a bullet list of stories with links, and a disclaimer that this is not medical advice.`,
+    `Write a Habari Mali property, investment, and business newsletter. Return JSON only: { "subject": string, "bodyHtml": string }.
+Include a short intro, a bullet list of stories with links, and a disclaimer that this is not investment advice.`,
     JSON.stringify(input),
   );
   if (!content) return stub.generateNewsletter(input);
@@ -126,8 +126,8 @@ async function campaignViaChat(chat: ChatFn, stub: StubProvider, input: {
     "TELEGRAM",
   ];
   const content = await chat(
-    `You are MedInsight's social editor. Create ORIGINAL platform-adapted posts from an editor brief.
-Never give medical advice. Never invent statistics. Healthcare tone: precise, calm, international.
+    `You are Habari Mali's social editor. Create ORIGINAL platform-adapted posts from an editor brief.
+Never give investment advice. Never invent statistics. Tone: precise, calm, international.
 Return JSON only: { "title": string, "imagePrompt": string, "variants": [ { "platform": string, "content": string } ] }
 Platforms required: ${platforms.join(", ")}.
 Rules:
@@ -159,7 +159,7 @@ Include linkUrl when provided.`,
       title: parsed.title || input.brief.slice(0, 80),
       imagePrompt:
         parsed.imagePrompt ||
-        `Editorial healthcare photo for: ${parsed.title || input.brief.slice(0, 60)}`,
+        `Editorial property and business photo for: ${parsed.title || input.brief.slice(0, 60)}`,
       variants,
     };
   } catch {
@@ -219,16 +219,16 @@ export class OpenAIProvider implements AIService {
   async generateSocialPost(input: Parameters<AIService["generateSocialPost"]>[0]) {
     const limits: Record<string, string> = {
       X: "Max ~260 chars including URL. Punchy, no hashtag spam.",
-      LINKEDIN: "Professional healthcare tone, 2 short paragraphs + URL + 2-3 hashtags.",
-      FACEBOOK: "Conversational, clear CTA to read on MedInsight.",
+      LINKEDIN: "Professional markets tone, 2 short paragraphs + URL + 2-3 hashtags.",
+      FACEBOOK: "Conversational, clear CTA to read on Habari Mali.",
       INSTAGRAM: "Caption-first, no raw URL required (link in bio). Use line breaks.",
       WHATSAPP: "Very short share message with URL.",
       TELEGRAM: "Can use simple HTML <b>title</b>; include URL.",
     };
     const content = await this.chat(
-      `You write MedInsight social copy for healthcare news. Never give medical advice. Never invent facts.
+      `You write Habari Mali social copy for property, investment, and business news. Never give investment advice. Never invent facts.
 Return ONLY the post text (no JSON, no quotes). Platform rules: ${limits[input.platform] || "Keep concise."}
-Disclose nothing about being AI. Brand: MedInsight.`,
+Disclose nothing about being AI. Brand: Habari Mali.`,
       JSON.stringify(input),
     );
     if (!content) return this.stub.generateSocialPost(input);
@@ -293,7 +293,7 @@ export class AnthropicProvider implements AIService {
   generateSEO = (input: { title: string; body: string }) => this.stub.generateSEO(input);
   async generateSocialPost(input: Parameters<AIService["generateSocialPost"]>[0]) {
     const content = await this.chat(
-      "Write MedInsight social copy only. No medical advice. Return post text only.",
+      "Write Habari Mali social copy only. No investment advice. Return post text only.",
       JSON.stringify(input),
     );
     return content?.trim() || this.stub.generateSocialPost(input);
@@ -353,7 +353,7 @@ export class GeminiProvider implements AIService {
   generateSEO = (input: { title: string; body: string }) => this.stub.generateSEO(input);
   async generateSocialPost(input: Parameters<AIService["generateSocialPost"]>[0]) {
     const content = await this.chat(
-      "Write MedInsight social copy only. No medical advice. Return post text only.",
+      "Write Habari Mali social copy only. No investment advice. Return post text only.",
       JSON.stringify(input),
     );
     return content?.trim() || this.stub.generateSocialPost(input);

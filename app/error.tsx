@@ -11,7 +11,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[MedInsight]", error);
+    console.error("[Habari Mali]", error);
   }, [error]);
 
   return (

@@ -18,7 +18,7 @@ export default async function NewsletterPage({
     <div className="container-site py-12 max-w-2xl">
       <h1 className="font-[family-name:var(--font-display)] text-5xl">Newsletters</h1>
       <p className="mt-4 text-muted leading-relaxed">
-        Daily digests, weekly healthcare briefings, and topic alerts. AI can draft digests from
+        Daily digests, weekly markets briefings, and topic alerts. AI can draft digests from
         published stories; editors approve sends.
       </p>
 
@@ -52,7 +52,7 @@ export default async function NewsletterPage({
         <p className="text-sm text-paper/70 mt-2 mb-4">
           We email a confirmation when outbound mail is configured. Manage topics anytime.
         </p>
-        <NewsletterForm topics={["healthcare", "medical-research"]} />
+        <NewsletterForm topics={["property", "investment"]} />
       </div>
       <p className="mt-6 text-xs text-muted">
         By subscribing you agree to our{" "}

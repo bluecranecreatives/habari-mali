@@ -5,14 +5,15 @@ export const metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
-    <LegalPage title="About MedInsight">
+    <LegalPage title="About Habari Mali">
       <p>
-        MedInsight is an international digital publication focused on healthcare while covering
-        related news and information across research, policy, technology, business, and society.
+        Habari Mali is a digital publication focused on property news, investment, and business
+        coverage across Kenya, East Africa, and global markets. In Swahili, <em>habari mali</em>{" "}
+        speaks to news about wealth, assets, and enterprise.
       </p>
       <p>
-        We prioritize attribution, editorial accountability, and clear separation between news,
-        education, and medical advice. See our{" "}
+        We prioritize attribution, editorial accountability, and a clear separation between news,
+        education, and personal financial advice. See our{" "}
         <Link href="/editorial-policy">Editorial Policy</Link> and{" "}
         <Link href="/ai-usage-policy">AI Usage Policy</Link>.
       </p>
