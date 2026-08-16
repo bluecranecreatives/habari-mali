@@ -26,11 +26,10 @@ function buildBody(opts: {
   ep: number;
   total: number;
 }) {
-  const banner = `<aside class="fiction-banner"><strong>Fiction.</strong> Invented story for entertainment — not news, not medical advice. Ep ${opts.ep} of ${opts.total}.</aside>`;
-  const hook = `<p class="fiction-hook"><strong>Cold open.</strong> ${opts.dek}</p>`;
+  const note = `<aside class="fiction-banner">Fiction · Episode ${opts.ep} of ${opts.total}</aside>`;
   const paras = opts.paragraphs.map((p) => `<p>${p}</p>`).join("\n");
-  const cliff = `<p class="cliffhanger"><strong>Don’t stop here.</strong> ${opts.cliffhanger}</p>`;
-  return `${banner}\n${hook}\n${paras}\n${cliff}`;
+  const last = `<p>${opts.cliffhanger}</p>`;
+  return `${note}\n${paras}\n${last}`;
 }
 
 export async function createAiFictionEpisode(input: CreateAiFictionInput) {
@@ -79,7 +78,7 @@ export async function createAiFictionEpisode(input: CreateAiFictionInput) {
     episodeNumber,
     totalHint,
     previousCliffhanger: lastEp?.cliffhanger || undefined,
-    tone: input.tone || "tense, addictive, international thriller",
+    tone: input.tone || "plainspoken, specific, slightly wry",
   });
 
   if (!series) {
@@ -89,7 +88,7 @@ export async function createAiFictionEpisode(input: CreateAiFictionInput) {
       data: {
         slug: `${slugBase}-${Date.now().toString(36).slice(-4)}`,
         title,
-        description: `${pack.dek} — AI-assisted fiction under Habari Mali guidelines. Not news. Not investment advice.`,
+        description: `${pack.dek} Serialized fiction. Not news. Not investment advice.`,
         isFiction: true,
         status: "ONGOING",
       },

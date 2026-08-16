@@ -4,7 +4,11 @@ import type { PermissionKey } from "@/lib/constants";
 import { redirect } from "next/navigation";
 
 export async function getSession() {
-  return getServerSession(authOptions);
+  try {
+    return await getServerSession(authOptions);
+  } catch {
+    return null;
+  }
 }
 
 export async function requireSession() {

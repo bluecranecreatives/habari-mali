@@ -12,10 +12,35 @@ export type SessionUser = {
   permissions: PermissionKey[];
 };
 
+const cookiePrefix = "habarimali";
+const useSecureCookies = process.env.NEXTAUTH_URL?.startsWith("https://") ?? false;
+
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
+  secret: process.env.NEXTAUTH_SECRET,
   pages: {
     signIn: "/admin/login",
+  },
+  cookies: {
+    sessionToken: {
+      name: `${cookiePrefix}.session-token`,
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: useSecureCookies },
+    },
+    callbackUrl: {
+      name: `${cookiePrefix}.callback-url`,
+      options: { sameSite: "lax", path: "/", secure: useSecureCookies },
+    },
+    csrfToken: {
+      name: `${cookiePrefix}.csrf-token`,
+      options: { httpOnly: true, sameSite: "lax", path: "/", secure: useSecureCookies },
+    },
+  },
+  logger: {
+    error(code, metadata) {
+      // Stale cookies from other localhost apps / rotated secrets — treat as signed out.
+      if (String(code) === "JWT_SESSION_ERROR") return;
+      console.error("[Habari Mali auth]", code, metadata);
+    },
   },
   providers: [
     CredentialsProvider({

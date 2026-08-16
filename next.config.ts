@@ -17,7 +17,8 @@ const nextConfig: NextConfig = {
   images: {
     // Default optimizer for local + allowlisted remotes (SmartImage proxies all other CDNs → wsrv.nl)
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    qualities: [75, 90],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 1920, 2048],
     imageSizes: [96, 128, 256, 384, 640],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [

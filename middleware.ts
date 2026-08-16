@@ -7,6 +7,7 @@ import {
   encodeLocation,
   locationFromEdgeHeaders,
 } from "@/lib/geo/location";
+import { siteRedirectUrl } from "@/lib/utils";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -20,15 +21,13 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
     if (!token) {
-      const url = req.nextUrl.clone();
-      url.pathname = "/admin/login";
+      const url = siteRedirectUrl("/admin/login");
       url.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(url);
     }
     const permissions = (token.permissions as string[]) || [];
     if (!permissions.includes("admin.access")) {
-      const url = req.nextUrl.clone();
-      url.pathname = "/admin/login";
+      const url = siteRedirectUrl("/admin/login");
       url.searchParams.set("error", "forbidden");
       return NextResponse.redirect(url);
     }

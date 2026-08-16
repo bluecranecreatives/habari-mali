@@ -9,6 +9,7 @@ import { getAIService } from "@/lib/ai";
 import { readingTimeMinutes, slugify } from "@/lib/utils";
 import { EditorialStatus } from "@/lib/constants";
 import { runIngestionPipeline } from "@/lib/news/ingestion";
+import { revalidatePublicSite } from "@/lib/cache/public";
 
 export async function publishArticle(articleId: string) {
   const session = await requirePermission(["articles.publish", "editorial.review"]);
@@ -415,6 +416,7 @@ export async function runIngestNow(_formData?: FormData) {
   revalidatePath("/admin/queue");
   revalidatePath("/admin/articles");
   revalidatePath("/admin");
+  revalidatePublicSite();
   const params = new URLSearchParams({
     ingest: "1",
     imported: String(result.imported),

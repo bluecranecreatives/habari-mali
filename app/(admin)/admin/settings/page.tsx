@@ -26,6 +26,9 @@ export default async function AdminSettingsPage() {
   }
   const freshSettings = await prisma.setting.findMany({ orderBy: { key: "asc" } });
 
+  const googleVerification =
+    freshSettings.find((s) => s.key === "seo.googleSiteVerification")?.value || "";
+
   return (
     <div className="space-y-10">
       <div>
@@ -35,9 +38,61 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
 
+      <section className="border border-line bg-paper p-5 space-y-4">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">Google Search</h2>
+        <p className="text-sm text-muted max-w-2xl leading-relaxed">
+          Google will not list a new domain until the site is verified in Search Console and the
+          sitemap is submitted. That is a Google account step — the site is already crawlable.
+        </p>
+        <ol className="text-sm list-decimal pl-5 space-y-2 max-w-2xl">
+          <li>
+            Open{" "}
+            <a
+              className="underline"
+              href="https://search.google.com/search-console"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google Search Console
+            </a>{" "}
+            and add a <strong>Domain</strong> property for <code>habarimali.com</code>.
+          </li>
+          <li>
+            Verify with a DNS TXT record at Cloudflare (recommended). Or use the HTML tag method
+            and paste only the token (the <code>content=&quot;…&quot;</code> value) below.
+          </li>
+          <li>
+            After verification: Sitemaps → add{" "}
+            <code>https://habarimali.com/sitemap.xml</code> and{" "}
+            <code>https://habarimali.com/news-sitemap.xml</code>.
+          </li>
+          <li>
+            Use URL Inspection on the homepage and Request indexing. First results often take a few
+            days.
+          </li>
+        </ol>
+        <form
+          action={saveSetting.bind(null, "seo.googleSiteVerification")}
+          className="flex flex-col sm:flex-row gap-2 sm:items-center"
+        >
+          <label className="text-sm shrink-0">Verification token</label>
+          <input
+            name="value"
+            defaultValue={googleVerification}
+            placeholder="google-site-verification token only"
+            className="flex-1 border border-line px-3 py-2 text-sm"
+          />
+          <button className="border border-line px-3 py-2 text-xs uppercase tracking-wider">
+            Save
+          </button>
+        </form>
+      </section>
+
       <section className="space-y-4">
         <h2 className="font-[family-name:var(--font-display)] text-2xl">Autopost / ads / AI</h2>
-        {freshSettings.map((s) => (
+        {freshSettings
+          .filter((s) => s.key !== "seo.googleSiteVerification")
+          .map((s) => (
           <form key={s.id} action={saveSetting.bind(null, s.key)} className="flex gap-2 items-center">
             <label className="w-56 text-sm">{s.key}</label>
             <input

@@ -1,4 +1,5 @@
 import type { RawNewsItem } from "@/lib/news/types";
+import { isWeakImageUrl } from "@/lib/media/image-loader";
 
 function decodeXml(text: string) {
   return text
@@ -23,10 +24,58 @@ function tag(block: string, name: string) {
   return m ? decodeXml(m[1]) : "";
 }
 
+function decodeAttr(value: string) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 function attr(block: string, name: string, attrName: string) {
   const re = new RegExp(`<${name}[^>]*${attrName}=["']([^"']+)["'][^>]*/?>`, "i");
   const m = block.match(re);
-  return m?.[1] || "";
+  return m?.[1] ? decodeAttr(m[1]) : "";
+}
+
+function looksLikeImage(url: string, type = "") {
+  if (type && !type.startsWith("image") && type !== "jpg" && type !== "jpeg") return false;
+  return /\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(url) || /\/image|media\.|ichef\.|guim\.|unsplash/i.test(url);
+}
+
+function pickBestImage(block: string): string | undefined {
+  const candidates: { url: string; w: number }[] = [];
+
+  const mediaRe = /<(?:media:content|media:thumbnail|enclosure)([^>]+)>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = mediaRe.exec(block))) {
+    const attrs = m[1];
+    const url = /(?:url|href)=["']([^"']+)["']/i.exec(attrs)?.[1];
+    const w = Number(/(?:width)=["'](\d+)["']/i.exec(attrs)?.[1] || 0);
+    const type = /type=["']([^"']+)["']/i.exec(attrs)?.[1] || "";
+    if (url && looksLikeImage(decodeAttr(url), type) && !isWeakImageUrl(decodeAttr(url))) {
+      candidates.push({ url: decodeAttr(url), w });
+    }
+  }
+
+  const imgRe = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
+  while ((m = imgRe.exec(block))) {
+    const url = decodeAttr(m[1]);
+    if (looksLikeImage(url) && !isWeakImageUrl(url)) candidates.push({ url, w: 0 });
+  }
+
+  if (!candidates.length) {
+    const fallback =
+      attr(block, "enclosure", "url") ||
+      attr(block, "media:content", "url") ||
+      attr(block, "media:thumbnail", "url");
+    return fallback && !isWeakImageUrl(fallback) ? fallback : undefined;
+  }
+
+  candidates.sort((a, b) => b.w - a.w);
+  return candidates[0]?.url;
 }
 
 export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNewsItem[]> {
@@ -56,11 +105,7 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
     const description = tag(block, "description") || tag(block, "summary") || tag(block, "content");
     const publishedAt =
       tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || undefined;
-    const imageUrl =
-      attr(block, "enclosure", "url") ||
-      attr(block, "media:content", "url") ||
-      attr(block, "media:thumbnail", "url") ||
-      undefined;
+    const imageUrl = pickBestImage(block);
 
     return {
       title: title || "Untitled",

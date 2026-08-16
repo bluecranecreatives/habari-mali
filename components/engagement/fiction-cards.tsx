@@ -17,7 +17,7 @@ export function FictionSeriesCard({
   href: string;
   tagline?: string;
 }) {
-  const hook = tagline || description?.split("—")[0]?.trim() || "Start the cold open";
+  const hook = tagline || "Fiction";
 
   return (
     <Link
@@ -57,7 +57,7 @@ export function FictionSeriesCard({
           </p>
           <div className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-paper">
             <span className="bg-accent px-3 py-1.5 group-hover:bg-teal transition-colors">
-              Binge episode 1 →
+              Start episode 1 →
             </span>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function FictionEpisodeCard({
           {episodeLabel || "Fiction"}
         </span>
         <span className="absolute bottom-2 right-2 text-[0.65rem] uppercase tracking-wider text-paper/90 opacity-0 group-hover:opacity-100 transition-opacity">
-          Open loop →
+          Read →
         </span>
       </div>
       <h3 className="font-[family-name:var(--font-display)] text-xl leading-snug group-hover:text-teal-deep transition-colors">

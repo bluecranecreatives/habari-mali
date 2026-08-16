@@ -3,7 +3,6 @@ import { ArticleCard } from "@/components/editorial/article-card";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
-import { MedicalDisclaimer } from "@/components/editorial/trust";
 import { LocationPicker } from "@/components/geo/location-picker";
 import { ContinueReadingRail } from "@/components/engagement/continue-rail";
 import { FictionSeriesCard } from "@/components/engagement/fiction-cards";
@@ -14,6 +13,8 @@ import {
   findPublishedArticles,
 } from "@/lib/geo/query";
 import { prisma } from "@/lib/db";
+
+export const revalidate = 60;
 
 export default async function HomePage() {
   const loc = await getReaderLocation();
@@ -83,10 +84,10 @@ export default async function HomePage() {
             <p className="text-sm mt-1">
               {loc.country || loc.region ? (
                 <>
-                  Local desk for <strong>{loc.label}</strong> · mixed with international coverage
+                  <strong>{loc.label}</strong>
                 </>
               ) : (
-                <>Detecting your location to mix local and international news…</>
+                <>Detecting your location…</>
               )}
             </p>
           </div>
@@ -103,15 +104,14 @@ export default async function HomePage() {
           </div>
         )}
 
-        <MedicalDisclaimer compact />
         <ContinueReadingRail />
 
         {series.length > 0 && (
           <section>
             <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
               <div>
-                <div className="eyebrow">Stay up too late</div>
-                <h2 className="font-[family-name:var(--font-display)] text-3xl">Fiction binge</h2>
+                <div className="eyebrow">Serialized fiction</div>
+                <h2 className="font-[family-name:var(--font-display)] text-3xl">Stories</h2>
               </div>
               <Link href="/blog?shelf=fiction" className="text-xs uppercase tracking-wider text-accent">
                 All series
@@ -181,10 +181,10 @@ export default async function HomePage() {
             <div className="bg-ink text-paper p-5">
               <div className="eyebrow text-paper/60">Newsletter</div>
               <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">
-                Daily markets briefing
+                Newsletter
               </h3>
               <p className="mt-2 text-sm text-paper/70 mb-4">
-                Property, investment, and business stories — concise and sourced.
+                Property, markets and business stories.
               </p>
               <NewsletterForm topics={["property", "investment"]} />
             </div>

@@ -142,6 +142,20 @@ export async function runIngestionPipeline() {
     },
   });
 
+  const stale = await prisma.article.findMany({
+    where: {
+      subtitle: { contains: "Habari Mali briefing: what happened" },
+      excerpt: { not: null },
+    },
+    select: { id: true, excerpt: true },
+    take: 100,
+  });
+  for (const a of stale) {
+    const next = (a.excerpt || "").replace(/\s+/g, " ").trim().slice(0, 168);
+    if (!next) continue;
+    await prisma.article.update({ where: { id: a.id }, data: { subtitle: next } });
+  }
+
   return {
     imported,
     drafts,

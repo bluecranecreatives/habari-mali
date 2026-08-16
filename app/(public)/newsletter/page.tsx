@@ -18,8 +18,7 @@ export default async function NewsletterPage({
     <div className="container-site py-12 max-w-2xl">
       <h1 className="font-[family-name:var(--font-display)] text-5xl">Newsletters</h1>
       <p className="mt-4 text-muted leading-relaxed">
-        Daily digests, weekly markets briefings, and topic alerts. AI can draft digests from
-        published stories; editors approve sends.
+        Daily digests, weekly markets round-ups, and topic alerts.
       </p>
 
       {confirm === "ok" && (

@@ -3,6 +3,7 @@ import { CookieConsent } from "@/components/legal/cookie-consent";
 import { InstallAppPrompt } from "@/components/pwa/install-prompt";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { getAdSenseConfig } from "@/lib/ads/adsense-config";
+import { prisma } from "@/lib/db";
 import { organizationSchema, websiteSchema, JsonLd } from "@/lib/seo/schema";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
@@ -20,32 +21,56 @@ const body = Source_Sans_3({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: {
-    default: "Habari Mali — Property, investment & business news",
-    template: "%s · Habari Mali",
-  },
-  description:
-    "Property news, investment briefings, and business coverage for Kenya, East Africa, and global markets.",
-  applicationName: "Habari Mali",
-  appleWebApp: {
-    capable: true,
-    title: "Habari Mali",
-    statusBarStyle: "default",
-  },
-  openGraph: {
-    type: "website",
-    siteName: "Habari Mali",
-    title: "Habari Mali",
-    description: "Property, investment, and business news for East Africa and global markets.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Habari Mali",
-    description: "Property, investment, and business news for East Africa and global markets.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let google = process.env.GOOGLE_SITE_VERIFICATION?.trim() || "";
+  try {
+    const row = await prisma.setting.findUnique({
+      where: { key: "seo.googleSiteVerification" },
+    });
+    if (row?.value?.trim()) google = row.value.trim();
+  } catch {
+    // DB may be unavailable during build
+  }
+
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://habarimali.com"),
+    title: {
+      default: "Habari Mali — Property, investment & business news",
+      template: "%s · Habari Mali",
+    },
+    description:
+      "Property, investment and business news for Kenya, East Africa and global markets.",
+    applicationName: "Habari Mali",
+    appleWebApp: {
+      capable: true,
+      title: "Habari Mali",
+      statusBarStyle: "default",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    verification: google ? { google } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: "Habari Mali",
+      title: "Habari Mali",
+      description: "Property, investment, and business news for East Africa and global markets.",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Habari Mali",
+      description: "Property, investment, and business news for East Africa and global markets.",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0b1f24",

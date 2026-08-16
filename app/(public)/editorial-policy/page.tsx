@@ -6,20 +6,11 @@ export default function EditorialPolicyPage() {
   return (
     <LegalPage title="Editorial Policy">
       <p>
-        Habari Mali aims for accurate, sourced, internationally understandable journalism. We prefer
-        primary documents and reputable outlets. Investment, markets, and property-valuation claims
-        undergo heightened review.
-        Corrections are documented publicly when material errors occur.
+        Habari Mali publishes property, investment and business journalism. We prefer primary
+        documents and reputable outlets. Material errors are corrected publicly.
       </p>
       <p>
-        Syndicated coverage is published as original Habari Mali briefings with attribution and a
-        link to the original publisher—not as full republications of third-party articles. We
-        rephrase source reporting to avoid plagiarism and to stay within common-law fair dealing /
-        fair use norms for news reporting.
-      </p>
-      <p>
-        AI may assist with drafts, summaries, SEO, and social copy. High-risk investment or
-        valuation claims still require human review. Editors remain accountable for published work.
+        Wire and agency reporting is attributed. Editors remain accountable for what we publish.
       </p>
     </LegalPage>
   );

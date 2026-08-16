@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { getAIProviderLabel, getAIService } from "@/lib/ai";
 import { ClaimRisk, EditorialStatus } from "@/lib/constants";
 import { inferGeoFromItem } from "@/lib/news/geo-tag";
+import { isWeakImageUrl, upgradeSyndicatedImageUrl } from "@/lib/media/image-loader";
+import { presentArticleHtml, presentDek } from "@/lib/editorial/present";
 import { readingTimeMinutes, slugify } from "@/lib/utils";
 import { siteUrl } from "@/lib/utils";
 
@@ -23,7 +25,10 @@ export async function getSetting(key: string, fallback = "") {
 }
 
 /** Healthcare safety + editorial rules before publish / auto-publish */
-export async function applyEditorialGates(articleId: string) {
+export async function applyEditorialGates(
+  articleId: string,
+  opts?: { publishedAt?: Date | null },
+) {
   const article = await prisma.article.findUniqueOrThrow({
     where: { id: articleId },
     include: { category: true },
@@ -46,12 +51,17 @@ export async function applyEditorialGates(articleId: string) {
     factOk &&
     (article.claimRisk === ClaimRisk.NONE || article.claimRisk === ClaimRisk.LOW);
 
+  const publishedAt =
+    opts?.publishedAt && !Number.isNaN(opts.publishedAt.getTime())
+      ? opts.publishedAt
+      : new Date();
+
   if (syndicatedBriefOk) {
     await prisma.article.update({
       where: { id: articleId },
       data: {
         editorialStatus: EditorialStatus.PUBLISHED,
-        publishedAt: new Date(),
+        publishedAt,
         medicalDisclaimerRequired: article.category.isHealthcare || article.medicalDisclaimerRequired,
       },
     });
@@ -94,7 +104,7 @@ export async function applyEditorialGates(articleId: string) {
     where: { id: articleId },
     data: {
       editorialStatus: EditorialStatus.PUBLISHED,
-      publishedAt: new Date(),
+        publishedAt,
     },
   });
   await queueSocialDrafts(articleId);
@@ -244,7 +254,8 @@ export async function createDraftFromSource(opts: {
   const fact = await ai.factCheckClaims(generated.body);
   const category =
     (await prisma.category.findUnique({ where: { slug: classified.categorySlug } })) ||
-    (await prisma.category.findUnique({ where: { slug: "healthcare" } }));
+    (await prisma.category.findUnique({ where: { slug: "news" } })) ||
+    (await prisma.category.findUnique({ where: { slug: "business" } }));
 
   if (!category) throw new Error("No category available");
 
@@ -259,13 +270,15 @@ export async function createDraftFromSource(opts: {
     url: sourceArticle.url,
   });
 
-  const plain = generated.body.replace(/<[^>]+>/g, " ");
+  const body = presentArticleHtml(generated.body);
+  const subtitle = presentDek(generated.subtitle) || generated.subtitle;
+  const plain = body.replace(/<[^>]+>/g, " ");
   const article = await prisma.article.create({
     data: {
       title: generated.title,
       slug,
-      subtitle: generated.subtitle,
-      body: generated.body,
+      subtitle,
+      body,
       excerpt: generated.excerpt,
       authorId: opts.authorId,
       categoryId: category.id,
@@ -286,9 +299,10 @@ export async function createDraftFromSource(opts: {
       factCheckStatus: fact.overallStatus,
       seoTitle: seo.seoTitle,
       seoDescription: seo.seoDescription,
-      featuredImageUrl: sourceArticle.imageUrl
-        ? sourceArticle.imageUrl.replace(/&amp;/gi, "&")
-        : null,
+      featuredImageUrl:
+        sourceArticle.imageUrl && !isWeakImageUrl(sourceArticle.imageUrl)
+          ? upgradeSyndicatedImageUrl(sourceArticle.imageUrl.replace(/&amp;/gi, "&"))
+          : null,
       searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),
       sourceArticleId: sourceArticle.id,
       storyClusterId: sourceArticle.storyClusterId,
@@ -297,7 +311,7 @@ export async function createDraftFromSource(opts: {
           {
             label: sourceArticle.source.name,
             url: sourceArticle.url,
-            note: "Attributed briefing — original Habari Mali synthesis; not a full republication",
+            note: null,
           },
         ],
       },
@@ -331,7 +345,7 @@ export async function createDraftFromSource(opts: {
   }
 
   await linkContinueReading(article.id, category.id);
-  return applyEditorialGates(article.id);
+  return applyEditorialGates(article.id, { publishedAt: sourceArticle.publishedAt });
 }
 
 /** Prefer original Habari Mali / blog / explainers so readers stay on-site */
@@ -375,12 +389,14 @@ export async function regenerateRicherBrief(articleId: string) {
     sourceSummary: article.excerpt || article.subtitle || article.title,
     sourceUrl: article.originalSourceUrl || article.sourceArticle!.url,
   });
-  const plain = generated.body.replace(/<[^>]+>/g, " ");
+  const body = presentArticleHtml(generated.body);
+  const subtitle = presentDek(generated.subtitle) || generated.subtitle;
+  const plain = body.replace(/<[^>]+>/g, " ");
   await prisma.article.update({
     where: { id: articleId },
     data: {
-      subtitle: generated.subtitle,
-      body: generated.body,
+      subtitle,
+      body,
       excerpt: generated.excerpt,
       readingTimeMinutes: readingTimeMinutes(plain),
       searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),

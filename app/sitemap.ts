@@ -13,13 +13,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.tag.findMany({ select: { slug: true } }),
   ]);
 
+  const now = new Date();
   return [
-    { url: siteUrl("/"), changeFrequency: "hourly", priority: 1 },
-    { url: siteUrl("/news"), changeFrequency: "hourly", priority: 0.9 },
+    { url: siteUrl("/"), lastModified: now, changeFrequency: "hourly", priority: 1 },
+    { url: siteUrl("/news"), lastModified: now, changeFrequency: "hourly", priority: 0.9 },
+    { url: siteUrl("/blog"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    { url: siteUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: siteUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: siteUrl("/directory"), changeFrequency: "weekly", priority: 0.6 },
     { url: siteUrl("/newsletter"), changeFrequency: "monthly", priority: 0.5 },
-    { url: siteUrl("/plus"), changeFrequency: "monthly", priority: 0.6 },
-    { url: siteUrl("/blog"), changeFrequency: "daily", priority: 0.8 },
+    { url: siteUrl("/plus"), changeFrequency: "monthly", priority: 0.4 },
     ...articles.map((a) => ({
       url: siteUrl(`/article/${a.slug}`),
       lastModified: a.updatedAt,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { memberCookieOptions, signMemberToken } from "@/lib/billing/membership";
 import { allowBillingStub } from "@/lib/env/runtime";
+import { siteRedirectUrl } from "@/lib/utils";
 
 /** Dev-only activation when Stripe keys are not configured. Blocked in production. */
 export async function GET(req: Request) {
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   }
 
   const email = new URL(req.url).searchParams.get("email")?.toLowerCase();
-  if (!email) return NextResponse.redirect(new URL("/plus?error=email", req.url));
+  if (!email) return NextResponse.redirect(siteRedirectUrl("/plus?error=email"));
 
   const end = new Date();
   end.setMonth(end.getMonth() + 1);
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     create: { email, status: "active", currentPeriodEnd: end, tier: "plus" },
   });
 
-  const res = NextResponse.redirect(new URL("/plus?welcome=1&mode=stub", req.url));
+  const res = NextResponse.redirect(siteRedirectUrl("/plus?welcome=1&mode=stub"));
   const opts = memberCookieOptions(signMemberToken(email));
   res.cookies.set(opts.name, opts.value, opts);
   return res;

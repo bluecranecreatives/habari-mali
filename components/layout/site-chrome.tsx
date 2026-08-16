@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { AutoLocate } from "@/components/geo/auto-locate";
 import { LocationPicker } from "@/components/geo/location-picker";
 import { getReaderLocation, needsAutoLocate } from "@/lib/geo/location";
+import { SITE_DOMAIN } from "@/lib/brand";
 import { getReaderMembership } from "@/lib/billing/membership";
 
 const staticLinks = [
@@ -99,8 +100,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <div className="font-[family-name:var(--font-display)] text-3xl">Habari Mali</div>
           <p className="mt-3 max-w-md text-sm text-paper/75 leading-relaxed">
-            Property news, investment briefings, and business coverage for Kenya, East Africa,
-            and global markets—built for clarity, attribution, and editorial accountability.
+            Property, investment and business news for Kenya, East Africa and global markets.
           </p>
         </div>
         <div>
@@ -132,8 +132,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-paper/15">
         <div className="container-site py-4 text-xs text-paper/55 flex flex-wrap gap-3 justify-between">
-          <span>© {new Date().getFullYear()} Habari Mali. habarimali.news</span>
-          <span>News and education — not investment advice.</span>
+          <span>© {new Date().getFullYear()} Habari Mali. {SITE_DOMAIN}</span>
         </div>
       </div>
     </footer>

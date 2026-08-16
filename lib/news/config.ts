@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/db";
 import { getEnabledByDriver } from "@/lib/integrations/store";
 import {
+  DEFAULT_RSS_FEEDS,
   GLOBAL_MARKET_FEEDS,
   KENYA_EAST_AFRICA_FEEDS,
+  REGIONAL_MARKET_FEEDS,
 } from "@/lib/news/geo-tag";
 
 export type NewsProviderId = "rss" | "guardian" | "newsapi" | "stub";
@@ -19,10 +21,8 @@ export type NewsApiConfig = {
   rssFeeds: string[];
 };
 
-/** Global + Kenya/East Africa — metadata only; briefs are original. */
-export const DEFAULT_RSS_FEEDS = [...GLOBAL_MARKET_FEEDS, ...KENYA_EAST_AFRICA_FEEDS];
-
-export { GLOBAL_MARKET_FEEDS, KENYA_EAST_AFRICA_FEEDS };
+/** Regional desks + international wires — metadata only; briefs are original. */
+export { DEFAULT_RSS_FEEDS, GLOBAL_MARKET_FEEDS, KENYA_EAST_AFRICA_FEEDS, REGIONAL_MARKET_FEEDS };
 
 const KEYS = {
   enabled: "news.enabled",

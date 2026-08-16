@@ -1,5 +1,12 @@
+"use client";
+
 import Image, { type ImageProps } from "next/image";
-import { resolvePublicImageSrc } from "@/lib/media/image-loader";
+import { useState } from "react";
+import {
+  isWeakImageUrl,
+  resolvePublicImageSrc,
+  upgradeSyndicatedImageUrl,
+} from "@/lib/media/image-loader";
 import { cn } from "@/lib/utils";
 
 type SmartImageProps = Omit<ImageProps, "src" | "alt"> & {
@@ -12,22 +19,23 @@ type SmartImageProps = Omit<ImageProps, "src" | "alt"> & {
 };
 
 const SIZES: Record<NonNullable<SmartImageProps["tone"]>, string> = {
-  hero: "(max-width: 768px) 100vw, 560px",
+  hero: "(max-width: 768px) 100vw, 50vw",
   card: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
-  article: "(max-width: 768px) 100vw, 900px",
-  thumb: "96px",
+  article: "(max-width: 768px) 100vw, 1100px",
+  thumb: "128px",
 };
 
 const WIDTH_HINT: Record<NonNullable<SmartImageProps["tone"]>, number> = {
-  hero: 900,
-  card: 640,
-  article: 1200,
-  thumb: 128,
+  hero: 1920,
+  card: 1200,
+  article: 1920,
+  thumb: 256,
 };
 
 /**
  * Always feed next/image an allowlisted host.
- * Arbitrary syndicated CDNs are rewritten to wsrv.nl first (avoids remotePatterns errors).
+ * Arbitrary syndicated CDNs are rewritten to wsrv.nl first.
+ * If the proxy or optimizer fails, fall back to the original file, then hide.
  */
 export function SmartImage({
   src,
@@ -35,14 +43,31 @@ export function SmartImage({
   priority = false,
   tone = "card",
   className,
-  quality = 70,
+  quality = 90,
   ...rest
 }: SmartImageProps) {
-  if (!src) return null;
+  const [mode, setMode] = useState<"opt" | "raw" | "none">("opt");
 
-  const { src: safeSrc } = resolvePublicImageSrc(src, WIDTH_HINT[tone], Number(quality) || 70);
+  if (!src || isWeakImageUrl(src) || mode === "none") return null;
 
-  // Fallback <img> if somehow still off-allowlist (shouldn't happen)
+  const original = upgradeSyndicatedImageUrl(src);
+  const { src: safeSrc, proxied } = resolvePublicImageSrc(original, WIDTH_HINT[tone], Number(quality) || 90);
+  const fillClass = rest.fill ? "absolute inset-0 h-full w-full" : "";
+
+  if (mode === "raw") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- last-resort original CDN
+      <img
+        src={original}
+        alt={alt}
+        className={cn("bg-paper-deep", fillClass, className)}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        onError={() => setMode("none")}
+      />
+    );
+  }
+
   const needsFallback =
     /^https?:\/\//i.test(safeSrc) &&
     !/^(https:\/\/(wsrv\.nl|images\.weserv\.nl|images\.unsplash\.com)\b)/i.test(safeSrc) &&
@@ -54,9 +79,10 @@ export function SmartImage({
       <img
         src={safeSrc}
         alt={alt}
-        className={cn("bg-paper-deep", className)}
+        className={cn("bg-paper-deep", fillClass, className)}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
+        onError={() => setMode("raw")}
       />
     );
   }
@@ -68,9 +94,11 @@ export function SmartImage({
       quality={quality}
       sizes={rest.sizes || SIZES[tone]}
       priority={priority}
+      unoptimized={proxied}
       {...(!priority ? { loading: "lazy" as const } : {})}
       decoding="async"
       className={cn("bg-paper-deep", className)}
+      onError={() => setMode("raw")}
       {...rest}
     />
   );

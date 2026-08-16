@@ -3,19 +3,17 @@ import { notFound } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { prisma } from "@/lib/db";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { MedicalDisclaimer, TrustMeta } from "@/components/editorial/trust";
+import { TrustMeta } from "@/components/editorial/trust";
 import { ArticleCard } from "@/components/editorial/article-card";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
-import {
-  ContinueOnSite,
-  SyndicatedBriefBanner,
-} from "@/components/editorial/continue-reading";
+import { ContinueOnSite } from "@/components/editorial/continue-reading";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { ReadingProgress } from "@/components/engagement/reading-progress";
 import { FictionBanner, NextEpisodeCard } from "@/components/engagement/series-nav";
 import { SmartImage } from "@/components/media/smart-image";
 import { getReaderMembership } from "@/lib/billing/membership";
 import { articleSchema, breadcrumbSchema, JsonLd } from "@/lib/seo/schema";
+import { presentArticleHtml, presentDek } from "@/lib/editorial/present";
 import { absoluteUrl } from "@/lib/utils";
 import Link from "next/link";
 
@@ -101,7 +99,8 @@ export default async function ArticlePage({ params }: Props) {
   const continueReading = related.slice(0, 4);
   const relatedCards = related.slice(0, 3);
 
-  const safeBody = sanitizeHtml(article.body, {
+  const rawBody = presentArticleHtml(article.body);
+  const safeBody = sanitizeHtml(rawBody, {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h2", "h3"]),
     allowedAttributes: {
       ...sanitizeHtml.defaults.allowedAttributes,
@@ -157,13 +156,12 @@ export default async function ArticlePage({ params }: Props) {
             </a>
           )}
           {article.isSponsored && <span className="text-accent">Sponsored</span>}
-          {article.isSyndicated && <span>Syndicated brief</span>}
         </div>
         <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl md:text-5xl leading-tight">
           {article.title}
         </h1>
-        {article.subtitle && (
-          <p className="mt-4 text-xl text-muted leading-relaxed">{article.subtitle}</p>
+        {article.subtitle && presentDek(article.subtitle) && (
+          <p className="mt-4 text-xl text-muted leading-relaxed">{presentDek(article.subtitle)}</p>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -173,10 +171,8 @@ export default async function ArticlePage({ params }: Props) {
             authorName={article.author.name}
             authorHref={`/author/${article.author.slug}`}
             reviewerName={article.medicalReviewer?.name}
-            aiAssisted={article.aiAssisted}
             sourceName={article.sourceName}
             sourceUrl={article.originalSourceUrl}
-            isSyndicated={article.isSyndicated}
           />
           <BookmarkButton slug={article.slug} title={article.title} />
         </div>
@@ -195,14 +191,6 @@ export default async function ArticlePage({ params }: Props) {
         )}
 
         {article.isFiction ? <FictionBanner /> : null}
-        {!article.isFiction && article.medicalDisclaimerRequired && <MedicalDisclaimer />}
-
-        {article.isSyndicated && (
-          <SyndicatedBriefBanner
-            sourceName={article.sourceName}
-            sourceUrl={article.originalSourceUrl}
-          />
-        )}
 
         {earlyLocked && (
           <div className="mb-6 border border-accent/40 bg-accent/10 p-5">
@@ -234,33 +222,17 @@ export default async function ArticlePage({ params }: Props) {
           />
         )}
 
-        {article.isSyndicated && article.originalSourceUrl && (
-          <div className="my-8 flex flex-wrap gap-3">
-            <a
-              href={article.originalSourceUrl}
-              rel="noopener noreferrer"
-              className="bg-teal text-paper px-4 py-2 text-xs uppercase tracking-wider hover:bg-teal-deep"
-            >
-              Read full original source
-            </a>
-            <a
-              href="/blog"
-              className="border border-line px-4 py-2 text-xs uppercase tracking-wider hover:border-teal"
-            >
-              More Habari Mali analysis
-            </a>
-          </div>
-        )}
-
         <AdSlot placement="IN_ARTICLE" className="my-8" />
 
         <ContinueOnSite articles={continueReading} />
 
-        {article.citations.length > 0 && (
+        {article.citations.filter((c) => c.url !== article.originalSourceUrl).length > 0 && (
           <section className="mt-10">
             <h2 className="font-[family-name:var(--font-display)] text-2xl mb-3">References</h2>
             <ul className="space-y-2 text-sm">
-              {article.citations.map((c) => (
+              {article.citations
+                .filter((c) => c.url !== article.originalSourceUrl)
+                .map((c) => (
                 <li key={c.id}>
                   {c.url ? (
                     <a href={c.url} rel="noopener noreferrer" className="text-teal-deep underline">
@@ -269,7 +241,9 @@ export default async function ArticlePage({ params }: Props) {
                   ) : (
                     c.label
                   )}
-                  {c.note ? <span className="text-muted"> — {c.note}</span> : null}
+                  {c.note && c.note.toLowerCase() !== "source" ? (
+                    <span className="text-muted"> — {c.note}</span>
+                  ) : null}
                 </li>
               ))}
             </ul>

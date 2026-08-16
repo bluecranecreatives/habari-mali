@@ -10,6 +10,7 @@ import {
 } from "@/lib/geo/query";
 
 export const metadata = { title: "Latest news" };
+export const revalidate = 60;
 
 type Props = { searchParams: Promise<{ scope?: string }> };
 

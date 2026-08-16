@@ -12,10 +12,8 @@ export default function AboutPage() {
         speaks to news about wealth, assets, and enterprise.
       </p>
       <p>
-        We prioritize attribution, editorial accountability, and a clear separation between news,
-        education, and personal financial advice. See our{" "}
-        <Link href="/editorial-policy">Editorial Policy</Link> and{" "}
-        <Link href="/ai-usage-policy">AI Usage Policy</Link>.
+        Coverage spans Kenya, East Africa and international markets. See our{" "}
+        <Link href="/editorial-policy">Editorial Policy</Link>.
       </p>
       <p>
         Contact: <Link href="/contact">Contact page</Link> · Advertise:{" "}

@@ -17,8 +17,9 @@ import { findPublishedArticles } from "@/lib/geo/query";
 export const metadata: Metadata = {
   title: "Blog & Fiction",
   description:
-    "Habari Mali Blog — explainers, analysis, and bingeable fictional series. Fiction is clearly labeled and never investment advice.",
+    "Explainers, analysis, and serialized fiction from Habari Mali.",
 };
+export const revalidate = 60;
 
 type Props = { searchParams: Promise<{ shelf?: string }> };
 
@@ -72,14 +73,12 @@ export default async function BlogPage({ searchParams }: Props) {
         <div className="container-site py-12 md:py-16 relative">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
-              <div className="eyebrow text-paper/55">Newsroom · Stories · Series</div>
+              <div className="eyebrow text-paper/55">Blog</div>
               <h1 className="mt-3 font-[family-name:var(--font-display)] text-5xl md:text-6xl tracking-tight">
-                Blog &amp; Fiction
+                Analysis &amp; Fiction
               </h1>
               <p className="mt-4 text-paper/75 leading-relaxed text-lg">
-                Real explainers when you want clarity. Serialized fiction when you want to stay up
-                too late. Every fictional piece is labeled — never confused with news or medical
-                advice.
+                Explainers and analysis, plus labeled serialized fiction.
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-xs uppercase tracking-wider">
                 {[
@@ -116,12 +115,11 @@ export default async function BlogPage({ searchParams }: Props) {
           <section>
             <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
               <div>
-                <div className="eyebrow">Binge shelf</div>
+                <div className="eyebrow">Fiction</div>
                 <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl">
                   Fiction series
                 </h2>
               </div>
-              <span className="text-xs text-muted uppercase tracking-wider">Clearly labeled fiction</span>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
               {seriesList.map((s) => {
@@ -190,12 +188,12 @@ export default async function BlogPage({ searchParams }: Props) {
             <aside className="space-y-6">
               <AdSlot placement="SIDEBAR" />
               <div className="bg-ink text-paper p-5">
-                <div className="eyebrow text-paper/60">Don&apos;t break the streak</div>
+                <div className="eyebrow text-paper/60">Newsletter</div>
                 <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">
-                  New episodes + briefings
+                  Newsletter
                 </h3>
                 <p className="mt-2 text-sm text-paper/70 mb-4">
-                  Free newsletter anytime. Or go Plus for early fiction &amp; fewer ads.
+                  Markets, property, and new fiction episodes.
                 </p>
                 <NewsletterForm topics={["blog", "fiction", "property"]} />
                 <Link

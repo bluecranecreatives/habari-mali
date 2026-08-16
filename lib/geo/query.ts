@@ -4,12 +4,13 @@ import {
   isLocalMatch,
   type ReaderLocation,
 } from "@/lib/geo/location";
-import { parseJsonStringArray } from "@/lib/geo/regions";
 
 type ArticleListInclude = {
   author: true;
   category: true;
 };
+
+const listInclude = { author: true, category: true } satisfies ArticleListInclude;
 
 /**
  * Visibility: always show GLOBAL + INTERNATIONAL.
@@ -54,6 +55,39 @@ export function geoVisibilityWhere(loc: ReaderLocation) {
   return { OR: matchClauses };
 }
 
+/** ~55% regional / 45% international, starting with a local story when one exists. */
+export function mixRegionalAndInternational<T extends { id: string }>(
+  local: T[],
+  international: T[],
+  take: number,
+): T[] {
+  const out: T[] = [];
+  const seen = new Set<string>();
+  const push = (item: T | undefined) => {
+    if (!item || seen.has(item.id) || out.length >= take) return;
+    seen.add(item.id);
+    out.push(item);
+  };
+
+  let i = 0;
+  let j = 0;
+  const pattern = ["L", "L", "I", "L", "I"] as const;
+  let p = 0;
+  while (out.length < take && (i < local.length || j < international.length)) {
+    const slot = pattern[p % pattern.length];
+    p += 1;
+    if (slot === "L") {
+      if (i < local.length) push(local[i++]);
+      else push(international[j++]);
+    } else if (j < international.length) {
+      push(international[j++]);
+    } else {
+      push(local[i++]);
+    }
+  }
+  return out;
+}
+
 export async function findPublishedArticles(opts: {
   where?: Record<string, unknown>;
   take?: number;
@@ -62,45 +96,73 @@ export async function findPublishedArticles(opts: {
 }) {
   const loc = opts.location || (await getReaderLocation());
   const take = opts.take ?? 12;
-  const rows = await prisma.article.findMany({
-    where: {
-      editorialStatus: "PUBLISHED",
-      AND: [geoVisibilityWhere(loc), opts.where || {}],
-    },
-    include: { author: true, category: true } satisfies ArticleListInclude,
-    orderBy: { publishedAt: "desc" },
-    take: Math.max(take * 3, 24),
-  });
+  const extraWhere = opts.where || {};
+  const visible = {
+    editorialStatus: "PUBLISHED" as const,
+    AND: [geoVisibilityWhere(loc), extraWhere],
+  };
 
   if (!opts.preferLocal) {
-    return rows.slice(0, take);
+    return prisma.article.findMany({
+      where: visible,
+      include: listInclude,
+      orderBy: { publishedAt: "desc" },
+      take,
+    });
   }
 
-  const scored = rows.map((a) => {
-    let score = 0;
-    if (isLocalMatch(a, loc)) score += 100;
-    else if (a.audienceScope === "INTERNATIONAL") score += 20;
-    else if (a.audienceScope === "GLOBAL") score += 10;
-    const countries = parseJsonStringArray(a.targetCountriesJson);
-    if (loc.country && countries.includes(loc.country)) score += 40;
-    const ts = a.publishedAt?.getTime() || 0;
-    return { a, score, ts };
-  });
+  const bucketTake = Math.max(take * 2, 16);
+  const [regionalRows, internationalRows] = await Promise.all([
+    prisma.article.findMany({
+      where: {
+        ...visible,
+        audienceScope: { in: ["LOCAL", "NATIONAL", "REGIONAL"] },
+      },
+      include: listInclude,
+      orderBy: { publishedAt: "desc" },
+      take: bucketTake,
+    }),
+    prisma.article.findMany({
+      where: {
+        ...visible,
+        audienceScope: { in: ["GLOBAL", "INTERNATIONAL"] },
+      },
+      include: listInclude,
+      orderBy: { publishedAt: "desc" },
+      take: bucketTake,
+    }),
+  ]);
 
-  scored.sort((x, y) => y.score - x.score || y.ts - x.ts);
-  return scored.slice(0, take).map((s) => s.a);
+  const local = regionalRows.filter((a) => isLocalMatch(a, loc));
+  const restMap = new Map<string, (typeof regionalRows)[number]>();
+  for (const a of regionalRows) {
+    if (!isLocalMatch(a, loc)) restMap.set(a.id, a);
+  }
+  for (const a of internationalRows) restMap.set(a.id, a);
+
+  if (!loc.country && !loc.region) {
+    return [...internationalRows, ...regionalRows]
+      .filter((a, idx, arr) => arr.findIndex((x) => x.id === a.id) === idx)
+      .slice(0, take);
+  }
+
+  return mixRegionalAndInternational(local, [...restMap.values()], take);
 }
 
 export async function findLocalArticles(take = 6, location?: ReaderLocation) {
   const loc = location || (await getReaderLocation());
   if (!loc.country && !loc.region) return [];
-  const rows = await findPublishedArticles({
-    take: take * 2,
-    preferLocal: true,
-    location: loc,
+  const rows = await prisma.article.findMany({
     where: {
-      audienceScope: { in: ["LOCAL", "NATIONAL", "REGIONAL"] },
+      editorialStatus: "PUBLISHED",
+      AND: [
+        geoVisibilityWhere(loc),
+        { audienceScope: { in: ["LOCAL", "NATIONAL", "REGIONAL"] } },
+      ],
     },
+    include: listInclude,
+    orderBy: { publishedAt: "desc" },
+    take: take * 3,
   });
   return rows.filter((a) => isLocalMatch(a, loc)).slice(0, take);
 }

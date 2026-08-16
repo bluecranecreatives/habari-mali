@@ -7,6 +7,8 @@ import { getReaderLocation } from "@/lib/geo/location";
 import { findPublishedArticles } from "@/lib/geo/query";
 import type { Metadata } from "next";
 
+export const revalidate = 60;
+
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

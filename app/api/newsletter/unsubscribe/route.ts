@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/security/rate-limit";
+import { siteRedirectUrl } from "@/lib/utils";
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -32,8 +33,8 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   const token = new URL(req.url).searchParams.get("token");
   if (!token) {
-    return NextResponse.redirect(new URL("/newsletter?unsubscribed=missing", req.url));
+    return NextResponse.redirect(siteRedirectUrl("/newsletter?unsubscribed=missing"));
   }
   await prisma.newsletterSubscriber.deleteMany({ where: { unsubscribeToken: token } });
-  return NextResponse.redirect(new URL("/newsletter?unsubscribed=1", req.url));
+  return NextResponse.redirect(siteRedirectUrl("/newsletter?unsubscribed=1"));
 }

@@ -5,7 +5,7 @@ export function FictionBanner() {
     <div className="mb-6 border border-accent/40 bg-accent/10 px-4 py-3 text-sm leading-relaxed">
       <strong className="text-accent uppercase tracking-wider text-xs">Fiction</strong>
       <span className="ml-2">
-        This is an invented story for entertainment. It is not news reporting and not medical advice.
+      This is a work of fiction.
       </span>
     </div>
   );
@@ -28,8 +28,7 @@ export function NextEpisodeCard({
         <div className="eyebrow text-paper/60">End of available episodes</div>
         <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">{seriesTitle}</h3>
         <p className="mt-3 text-sm text-paper/75">
-          You finished what we have so far. More episodes drop on the Blog — turn on the newsletter so you
-          don’t miss the next cliffhanger.
+          More episodes will appear on the Blog. Subscribe to the newsletter for new drops.
         </p>
         <Link
           href="/blog?shelf=fiction"
@@ -43,7 +42,7 @@ export function NextEpisodeCard({
 
   return (
     <div className="my-10 border border-teal bg-teal/5 p-6 animate-rise">
-      <div className="eyebrow">Keep going · {seriesTitle}</div>
+      <div className="eyebrow">{seriesTitle}</div>
       <h3 className="mt-2 font-[family-name:var(--font-display)] text-3xl">
         Next: Episode {next.episodeNumber ?? episodeNumber + 1}
       </h3>
@@ -55,7 +54,7 @@ export function NextEpisodeCard({
         href={`/article/${next.slug}`}
         className="inline-flex mt-5 bg-accent text-paper px-5 py-2.5 text-xs uppercase tracking-wider hover:bg-teal-deep transition-colors"
       >
-        Break the cliffhanger — read next →
+        Read the next episode →
       </Link>
     </div>
   );

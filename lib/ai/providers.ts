@@ -72,7 +72,7 @@ async function articleViaChat(
       sourceSummary: input.sourceSummary,
       sourceUrl: input.sourceUrl,
       rules:
-        "Rephrase fully. Attribute source. Link out. No full-text reuse. No plagiarism.",
+        "Write a short news report. No section headings. Attribute the publisher once. Quiet source link at the end.",
     }),
   );
   if (!content) return stub.generateArticle(input);
@@ -96,7 +96,7 @@ async function newsletterViaChat(
 ) {
   const content = await chat(
     `Write a Habari Mali property, investment, and business newsletter. Return JSON only: { "subject": string, "bodyHtml": string }.
-Include a short intro, a bullet list of stories with links, and a disclaimer that this is not investment advice.`,
+Include a short intro and a bullet list of stories with links. Do not add an investment-advice disclaimer.`,
     JSON.stringify(input),
   );
   if (!content) return stub.generateNewsletter(input);

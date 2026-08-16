@@ -66,7 +66,10 @@ export class StubProvider implements AIService {
     const summary =
       input.sourceSummary?.replace(/\s+/g, " ").trim() ||
       "A developing story in property, investment, or business.";
-    const subtitle = "Habari Mali briefing: what happened, why it matters, and what to watch next.";
+    const subtitle =
+      summary.length > 28
+        ? summary.slice(0, 168).replace(/\s+\S*$/, "") + (summary.length > 168 ? "…" : "")
+        : summary;
     const host = (() => {
       try {
         return new URL(input.sourceUrl).hostname.replace(/^www\./, "");
@@ -76,18 +79,7 @@ export class StubProvider implements AIService {
     })();
 
     // Fully rewritten framing — not a close paraphrase of any single outlet's lede.
-    const body = `<p><strong>What happened.</strong> Early reporting from ${host} describes a development that Habari Mali is briefing for international and local readers: ${summary}</p>
-<h2>Why it matters</h2>
-<p>This sits at the intersection of property markets, investment, and business. Practical questions are who is affected, what decisions may follow, and how reliable the early reporting appears to be.</p>
-<h2>Context</h2>
-<p>Habari Mali produces an original briefing from publicly available headline and summary metadata. We do not scrape or republish the full copyrighted article. Under common-law fair dealing / fair use principles we use short factual reporting as the basis for a transformative summary, with clear attribution and a link to the primary publisher.</p>
-<ul>
-<li>Confirm whether the story rests on official statements, peer-reviewed evidence, or early claims.</li>
-<li>Separate market commentary from personal advice — this briefing is news/education, not investment advice.</li>
-<li>Watch for follow-up documents, regulator responses, or corrected figures.</li>
-</ul>
-<h2>What to watch next</h2>
-<p>Look for clarifying statements from institutions named in the reporting, data releases, and whether independent experts corroborate or challenge the initial framing.</p>
+    const body = `<p>${summary}</p>
 ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
 
     return {
@@ -187,8 +179,8 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
       .map((a) => `<li><a href="${a.url}"><strong>${a.title}</strong></a> — ${a.excerpt}</li>`)
       .join("");
     return {
-      subject: `Habari Mali briefing: ${input.articles[0]?.title ?? "Today's market stories"}`,
-      bodyHtml: `<h1>Habari Mali Digest</h1><ul>${items}</ul><p>This newsletter is informational and not investment advice.</p>`,
+      subject: `Habari Mali: ${input.articles[0]?.title ?? "Today's market stories"}`,
+      bodyHtml: `<h1>Habari Mali Digest</h1><ul>${items}</ul>`,
     };
   }
 
@@ -201,24 +193,15 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
   }
 
   async suggestOutline(topic: string) {
-    return [
-      `Context: why ${topic} matters now`,
-      "What the evidence or reporting shows",
-      "Stakeholder and policy angles",
-      "Limitations and open questions",
-      "What to watch next",
-    ];
+    void topic;
+    return ["Lede", "Facts", "Reaction", "What comes next"];
   }
 
   async generateFAQ(input: { title: string; body: string }) {
     return [
       {
-        q: `What is this story about?`,
+        q: "What is this story about?",
         a: await this.summarizeArticle(input.body || input.title),
-      },
-      {
-        q: "Is this investment advice?",
-        a: "No. Habari Mali publishes news and educational information, not personalized investment advice.",
       },
     ];
   }
@@ -261,25 +244,26 @@ ${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
     previousCliffhanger?: string;
     tone?: string;
   }) {
-    const series = input.seriesTitle || "Night Shift: Untitled";
+    const series = input.seriesTitle || "The Westlands Envelope";
     const ep = input.episodeNumber || 1;
-    const seed = input.brief.slice(0, 80) || "a missing sample";
+    const seed = input.brief.replace(/\s+/g, " ").trim().slice(0, 90) || "a title deed that should not exist";
     return {
-      headline: `They Hid the Truth About ${seed.replace(/\.$/, "")} — Until 2:11 a.m.`,
-      dek: `Ep ${ep}${input.totalHint ? `/${input.totalHint}` : ""} · A cold open you can’t unread.`,
+      headline: ep === 1 ? "The envelope was already on her desk" : `Episode ${ep}: they asked her to sign before lunch`,
+      dek: `She still had ${seed.replace(/\.$/, "")} on her mind when the WhatsApp ticks stayed grey.`,
       cliffhanger: input.previousCliffhanger
-        ? `The last thread snaps: ${input.previousCliffhanger.slice(0, 120)}`
-        : "Someone is already waiting in the stairwell — and they know her name.",
+        ? `The same number called again. This time nobody spoke.`
+        : "Her phone lit up: ‘Don’t take Waiyaki. Use the back road.’",
       bodyParagraphs: [
-        `The corridor lights flickered once — the hour ${series} readers dread. She told herself it was the generator. She told herself a lot of things.`,
-        `Brief from the newsroom: ${input.brief}`,
-        `This is fiction. Invented characters, invented stakes — built to keep you swiping to the next episode, never to diagnose or treat anyone.`,
-        `A note appeared where it shouldn’t. Three words. A time. A name she wasn’t ready to say out loud.`,
-        `She chose the wrong door on purpose. That’s how stories — and dopamine — work.`,
+        `Joyce left the registry at 4:40 because the photocopier jammed and she refused to stay and fight it. The envelope was under her keyboard. No stamp. Her name in ballpoint that pressed through the paper.`,
+        `Inside: a copy of a title. Kilimani. A plot number she had filed that morning for a different file. She checked the stack. The original was gone.`,
+        `Outside, matatus argued with the rain. She stood under the overhang and called her brother. He said, “If it’s a copy, it’s already late.”`,
+        `The brief she had been given was simple: ${input.brief}`,
+        `At the stage, a man in a navy sweater was reading the same plot number off a crumpled printout. He looked up, then didn’t.`,
+        `Joyce took the service stairs because the lift still smelled of yesterday’s milk. On the landing, someone had written a time on the wall in pencil: 5:15. It was 5:12.`,
       ],
-      imagePrompt: `Cinematic Nairobi skyline at dusk, glass towers and construction cranes, moody teal and amber light, shallow depth of field, photorealistic, no text, no logos. Tone: ${input.tone || "tense, addictive thriller"}`,
+      imagePrompt: `Nairobi office block at dusk, wet pavement, fluorescent windows, documentary photograph, no text, no logos. Series: ${series}`,
       seriesTitleSuggestion: series,
-      tags: ["fiction", "thriller", "binge", "series"],
+      tags: ["fiction", "nairobi", "property", "land"],
     };
   }
 }

@@ -9,7 +9,7 @@ export function organizationSchema() {
     logo: siteUrl("/logo.svg"),
     sameAs: [],
     description:
-      "Property news, investment briefings, and business coverage for Kenya, East Africa, and global markets.",
+      "Property, investment and business news for Kenya, East Africa, and global markets.",
   };
 }
 

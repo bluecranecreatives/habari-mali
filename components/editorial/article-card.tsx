@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SmartImage } from "@/components/media/smart-image";
-import { formatDate } from "@/lib/utils";
+import { PublishedTime } from "@/components/editorial/published-time";
+import { presentDek } from "@/lib/editorial/present";
 
 type ArticleCardProps = {
   article: {
@@ -81,12 +82,12 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
               {article.title}
             </Link>
           </h1>
-          {article.subtitle && (
-            <p className="mt-4 text-lg text-muted leading-relaxed max-w-xl">{article.subtitle}</p>
-          )}
+          {presentDek(article.subtitle) ? (
+            <p className="mt-4 text-lg text-muted leading-relaxed max-w-xl">{presentDek(article.subtitle)}</p>
+          ) : null}
           <div className="mt-5 text-sm text-muted flex flex-wrap gap-3">
-            {article.author?.name && <span>{article.author.name}</span>}
-            <span>{formatDate(article.publishedAt)}</span>
+            {article.author?.name ? <span>{article.author.name}</span> : null}
+            <PublishedTime date={article.publishedAt} />
             {article.readingTimeMinutes ? <span>{article.readingTimeMinutes} min read</span> : null}
             {article.isSponsored ? (
               <span className="text-accent uppercase tracking-wider text-xs">Sponsored</span>
@@ -119,7 +120,9 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
             {article.title}
           </Link>
         </h3>
-        <div className="mt-1 text-xs text-muted">{formatDate(article.publishedAt)}</div>
+        <div className="mt-1 text-xs text-muted">
+          <PublishedTime date={article.publishedAt} />
+        </div>
       </article>
     );
   }
@@ -144,9 +147,11 @@ export function ArticleCard({ article, variant = "standard" }: ArticleCardProps)
       <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl leading-snug group-hover:text-teal-deep transition-colors">
         <Link href={`/article/${article.slug}`}>{article.title}</Link>
       </h3>
-      {article.subtitle && <p className="mt-2 text-sm text-muted leading-relaxed">{article.subtitle}</p>}
+      {presentDek(article.subtitle) ? (
+        <p className="mt-2 text-sm text-muted leading-relaxed">{presentDek(article.subtitle)}</p>
+      ) : null}
       <div className="mt-3 text-xs text-muted flex gap-3">
-        <span>{formatDate(article.publishedAt)}</span>
+        <PublishedTime date={article.publishedAt} />
         {article.readingTimeMinutes ? <span>{article.readingTimeMinutes} min</span> : null}
       </div>
     </article>
