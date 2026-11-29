@@ -6,6 +6,7 @@ export type RawNewsItem = {
   imageUrl?: string;
   publishedAt?: string;
   sourceName: string;
+  feedUrl?: string;
 };
 
 export interface NewsProvider {

@@ -25,6 +25,7 @@ export async function runIngestionPipeline() {
       title: item.title,
       description: item.description,
       url: item.url,
+      feedUrl: item.feedUrl,
     }),
   );
   const ai = await getAIService();

@@ -78,6 +78,25 @@ function pickBestImage(block: string): string | undefined {
   return candidates[0]?.url;
 }
 
+const TITLE_TAIL_BOILERPLATE =
+  /^(breaking news|latest news|breaking news, latest news and videos|latest news and videos|latest news and headlines|news, sports, jobs|top stories|home|editorial|opinion|analysis|video)$/i;
+
+/** Google News prefixes each headline with " - Outlet"; strip it plus section boilerplate. */
+export function cleanTitle(raw: string, outlet = ""): string {
+  let title = raw.trim();
+  for (let pass = 0; pass < 3; pass++) {
+    const m = title.match(/^(.*?)\s+[-|\u2013\u2014]\s+([^-|\u2013\u2014]{2,70})$/);
+    if (!m) break;
+    const head = m[1].trim();
+    const tail = m[2].trim().replace(/^[-|\u2013\u2014:]\s*/, "");
+    const tailIsOutlet = !!outlet && tail.toLowerCase() === outlet.trim().toLowerCase();
+    if (!tailIsOutlet && !TITLE_TAIL_BOILERPLATE.test(tail)) break;
+    if (head.length < 20) break;
+    title = head;
+  }
+  return title || raw.trim();
+}
+
 export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNewsItem[]> {
   const res = await fetch(feedUrl, {
     headers: {
@@ -97,6 +116,7 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
 
   return items.slice(0, limit).map((block) => {
     const title = tag(block, "title");
+    const outlet = tag(block, "source");
     const link =
       tag(block, "link") ||
       attr(block, "link", "href") ||
@@ -108,12 +128,13 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
     const imageUrl = pickBestImage(block);
 
     return {
-      title: title || "Untitled",
+      title: cleanTitle(title, outlet) || "Untitled",
       description: description?.slice(0, 500),
       url: link,
       imageUrl,
       publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
       sourceName: channelTitle.slice(0, 80),
+      feedUrl,
       externalId: link,
     };
   }).filter((i) => i.title && i.url && i.url.startsWith("http"));

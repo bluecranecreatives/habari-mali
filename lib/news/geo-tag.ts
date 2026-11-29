@@ -83,6 +83,7 @@ export function isDeskRelevantItem(input: {
   title: string;
   description?: string;
   url?: string;
+  feedUrl?: string;
 }): boolean {
   const title = input.title || "";
   const blob = `${title} ${input.description || ""} ${input.url || ""}`;
@@ -97,7 +98,9 @@ export function isDeskRelevantItem(input: {
   }
 
   if (
-    /business\/rss|money\/property|google\.com\/rss\/search/i.test(input.url || "")
+    /business\/rss|money\/property|google\.com\/rss\/search\?q=.*(property|real\+estate|housing|investment|markets|business)/i.test(
+      input.feedUrl || input.url || "",
+    )
   ) {
     return true;
   }
