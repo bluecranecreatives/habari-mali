@@ -67,7 +67,7 @@ export default async function HomePage() {
     <div>
       <AnalyticsBeacon path="/" />
       <div className="bg-ink text-paper">
-        <div className="container-site py-2 text-xs flex gap-4 overflow-x-auto items-center">
+        <div className="container-site py-2 text-xs flex gap-4 no-scrollbar overflow-x-auto items-center">
           <span className="uppercase tracking-[0.16em] text-accent shrink-0">Breaking</span>
           {breaking.map((b) => (
             <Link key={b.id} href={`/article/${b.slug}`} className="hover:underline shrink-0">

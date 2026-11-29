@@ -137,3 +137,13 @@ a {
   font-style: italic;
   font-size: 1.05rem;
 }
+
+/* Horizontal strips scroll on touch and trackpads, but keep page chrome clean. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

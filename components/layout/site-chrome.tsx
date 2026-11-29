@@ -22,7 +22,7 @@ export async function SiteHeader() {
   let categories: { slug: string; name: string }[] = [];
   try {
     categories = await prisma.category.findMany({
-      where: { parentId: null, slug: { not: "blog" } },
+      where: { parentId: null, slug: { notIn: ["blog", "news"] } },
       orderBy: { sortOrder: "asc" },
       take: 6,
       select: { slug: true, name: true },
@@ -31,13 +31,19 @@ export async function SiteHeader() {
     categories = [];
   }
 
+  const seenLabels = new Set<string>();
   const nav = [
     { href: "/news", label: "News" },
     { href: "/blog", label: "Blog" },
     ...(categories.length
       ? categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))
-      : staticLinks.filter((l) => l.href !== "/news" && l.href !== "/blog")),
-  ];
+      : staticLinks),
+  ].filter((item) => {
+    const key = item.label.trim().toLowerCase();
+    if (seenLabels.has(key)) return false;
+    seenLabels.add(key);
+    return true;
+  });
 
   return (
     <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
