@@ -77,7 +77,7 @@ const EAST_AFRICA_HINTS = /\b(east africa|kampala|uganda|tanzania|rwanda|ethiopi
 
 /** Keep Habari Mali desk focused on property, investment, and business coverage. */
 const DESK_HINTS =
-  /\b(property|real estate|housing|house price|rent|rental|landlord|tenant|mortgage|land|plot|acre|title deed|nse\b|stock|equity|share|bond|etf|investment|investor|fund|private equity|venture|startup|ipo|market|markets|business|economy|gdp|inflation|interest rate|central bank|cbk|treasury|construction|developer|apartment|estate|commercial property|retail|hospitality|tourism revenue|trade|export|import|sacco|pension|insurance|fintech|banking|bank)\b/i;
+  /\b(property|real estate|housing|house price|rent|rental|landlord|tenant|mortgage|land|plot|acre|title deed|nse\b|stocks?|equit(?:y|ies)|shares?|bonds?|etf|investment|investor|funds?|private equity|venture|startup|ipo|market|markets|business|economy|gdp|inflation|interest rate|central bank|cbk|treasury|construction|developers?|apartments?|estate|commercial property|retail|hospitality|tourism revenue|trade|export|import|sacco|pensions?|insurance|fintech|banking|bank)\b/i;
 
 export function isDeskRelevantItem(input: {
   title: string;
