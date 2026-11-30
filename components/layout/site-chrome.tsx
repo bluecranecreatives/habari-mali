@@ -59,7 +59,7 @@ export async function SiteHeader() {
             className="h-10 w-10 md:h-11 md:w-11 shrink-0"
           />
           <div>
-            <img src="/brand/wordmark.svg" alt="Habari Mali" className="h-[19px] md:h-[22px] w-auto" />
+            <img src="/brand/wordmark.svg?v=3" alt="Habari Mali" className="h-[19px] md:h-[22px] w-auto" />
             <div className="mt-1 hidden sm:block text-[0.6rem] uppercase tracking-[0.16em] text-muted group-hover:text-teal-deep transition-colors">
               Habari Kwa Wakati
             </div>
@@ -112,7 +112,7 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line bg-ink text-paper">
       <div className="container-site py-12 grid gap-8 md:grid-cols-4">
         <div className="md:col-span-2">
-          <img src="/brand/logo-horizontal-inverse.svg" alt="Habari Mali" className="h-10 w-auto" />
+          <img src="/brand/logo-horizontal-inverse.svg?v=3" alt="Habari Mali" className="h-10 w-auto" />
           <div className="mt-3 text-[0.65rem] uppercase tracking-[0.18em] text-paper/60">
             Habari Kwa Wakati
           </div>

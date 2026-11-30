@@ -72,13 +72,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Habari Mali",
       title: "Habari Mali",
       description: "Property, investment, and business news for East Africa and global markets.",
-      images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Habari Mali" }],
+      images: [{ url: "/brand/og.png?v=3", width: 1200, height: 630, alt: "Habari Mali" }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Habari Mali",
       description: "Property, investment, and business news for East Africa and global markets.",
-      images: ["/brand/og.png"],
+      images: ["/brand/og.png?v=3"],
     },
   };
 }
