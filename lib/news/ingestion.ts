@@ -32,6 +32,7 @@ export async function runIngestionPipeline() {
   const ai = await getAIService();
   let imported = 0;
   let drafts = 0;
+  let skippedThin = 0;
 
   let source = await prisma.source.findUnique({ where: { slug: resolved.slug } });
   if (!source) {
@@ -131,7 +132,8 @@ export async function runIngestionPipeline() {
 
     // Wire feeds only carry a teaser; read the story page so the brief has substance.
     // Google News links are wrappers — resolve them to the publisher first.
-    if ((sourceArticle.description || "").length < 900) {
+    let sourceText = sourceArticle.description || "";
+    if (sourceText.length < 900) {
       const resolved = await resolveGoogleNews(item.url);
       const fullText = await fetchArticleText(resolved);
       const patch: { url?: string; description?: string } = {};
@@ -139,7 +141,14 @@ export async function runIngestionPipeline() {
       if (fullText) patch.description = fullText.slice(0, 12000);
       if (Object.keys(patch).length) {
         await prisma.sourceArticle.update({ where: { id: sourceArticle.id }, data: patch });
+        sourceText = patch.description || sourceText;
       }
+    }
+
+    // A headline-sized stub is not worth a page; wait for the next refresh
+    if (sourceText.length < 500) {
+      skippedThin += 1;
+      continue;
     }
 
     await createDraftFromSource({
