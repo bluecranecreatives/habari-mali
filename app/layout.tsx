@@ -41,6 +41,15 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Property, investment and business news for Kenya, East Africa and global markets.",
     applicationName: "Habari Mali",
+    icons: {
+      icon: [
+        { url: "/icons/favicon-32.png?v=2", sizes: "32x32", type: "image/png" },
+        { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon.svg?v=2", type: "image/svg+xml" },
+      ],
+      apple: "/icons/apple-icon.png?v=2",
+      shortcut: "/icons/favicon-32.png?v=2",
+    },
     appleWebApp: {
       capable: true,
       title: "Habari Mali",
@@ -63,17 +72,19 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Habari Mali",
       title: "Habari Mali",
       description: "Property, investment, and business news for East Africa and global markets.",
+      images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "Habari Mali" }],
     },
     twitter: {
       card: "summary_large_image",
       title: "Habari Mali",
       description: "Property, investment, and business news for East Africa and global markets.",
+      images: ["/brand/og.png"],
     },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b1f24",
+  themeColor: "#1b3a2f",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

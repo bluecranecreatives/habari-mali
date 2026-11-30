@@ -2,6 +2,21 @@
  * Image URL helpers — proxy arbitrary remote CDNs through wsrv.nl so
  * next/image only ever sees allowlisted hostnames.
  */
+/** Route remote images through our own proxy (origin first, wsrv.nl fallback). */
+function proxyRemote(src: string, width: number, quality: number) {
+  const params = new URLSearchParams({
+    url: src,
+    w: String(Math.round(width)),
+    q: String(Math.round(quality)),
+  });
+  return `/api/img?${params.toString()}`;
+}
+
+function unwrapWsrv(url: URL): string | null {
+  const inner = url.searchParams.get("url");
+  return inner ? decodeImageSrc(inner) : null;
+}
+
 export function decodeImageSrc(src: string) {
   return src
     .replace(/&amp;/gi, "&")
@@ -94,22 +109,11 @@ export function resolvePublicImageSrc(
     }
 
     if (url.hostname === "wsrv.nl" || url.hostname === "images.weserv.nl") {
-      url.searchParams.set("w", String(w));
-      url.searchParams.set("q", String(q));
-      url.searchParams.set("output", "webp");
-      url.searchParams.delete("we");
-      return { src: url.toString(), proxied: true };
+      const inner = unwrapWsrv(url);
+      if (inner) return { src: proxyRemote(inner, w, q), proxied: true };
     }
 
-    const params = new URLSearchParams({
-      url: src,
-      w: String(w),
-      q: String(q),
-      output: "webp",
-      n: "-1",
-      il: "",
-    });
-    return { src: `https://wsrv.nl/?${params.toString()}`, proxied: true };
+    return { src: proxyRemote(url.toString(), w, q), proxied: true };
   } catch {
     return { src, proxied: false };
   }

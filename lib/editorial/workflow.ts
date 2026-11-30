@@ -302,7 +302,7 @@ export async function createDraftFromSource(opts: {
       featuredImageUrl:
         sourceArticle.imageUrl && !isWeakImageUrl(sourceArticle.imageUrl)
           ? upgradeSyndicatedImageUrl(sourceArticle.imageUrl.replace(/&amp;/gi, "&"))
-          : null,
+          : `/api/card?t=${encodeURIComponent(generated.title.slice(0, 110))}&c=${encodeURIComponent(category.slug)}&v=3`,
       searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),
       sourceArticleId: sourceArticle.id,
       storyClusterId: sourceArticle.storyClusterId,

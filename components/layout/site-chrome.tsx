@@ -49,12 +49,20 @@ export async function SiteHeader() {
     <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
       <AutoLocate enabled={needsAutoLocate(loc)} />
       <div className="container-site py-3 flex items-center justify-between gap-4">
-        <Link href="/" className="group">
-          <div className="font-[family-name:var(--font-display)] text-2xl md:text-3xl tracking-tight text-ink">
-            Habari Mali
-          </div>
-          <div className="text-[0.65rem] uppercase tracking-[0.18em] text-muted group-hover:text-teal-deep transition-colors">
-            Property · Investment · Business
+        <Link href="/" className="group flex items-center gap-3">
+          <img
+            src="/icons/icon.svg?v=2"
+            alt=""
+            width={44}
+            height={44}
+            aria-hidden="true"
+            className="h-10 w-10 md:h-11 md:w-11 shrink-0"
+          />
+          <div>
+            <img src="/brand/wordmark.svg" alt="Habari Mali" className="h-[19px] md:h-[22px] w-auto" />
+            <div className="mt-1 hidden sm:block text-[0.6rem] uppercase tracking-[0.16em] text-muted group-hover:text-teal-deep transition-colors">
+              Habari Kwa Wakati
+            </div>
           </div>
         </Link>
         <div className="flex items-center gap-3 text-sm font-[family-name:var(--font-body)]">
@@ -104,7 +112,10 @@ export function SiteFooter() {
     <footer className="mt-16 border-t border-line bg-ink text-paper">
       <div className="container-site py-12 grid gap-8 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="font-[family-name:var(--font-display)] text-3xl">Habari Mali</div>
+          <img src="/brand/logo-horizontal-inverse.svg" alt="Habari Mali" className="h-10 w-auto" />
+          <div className="mt-3 text-[0.65rem] uppercase tracking-[0.18em] text-paper/60">
+            Habari Kwa Wakati
+          </div>
           <p className="mt-3 max-w-md text-sm text-paper/75 leading-relaxed">
             Property, investment and business news for Kenya, East Africa and global markets.
           </p>

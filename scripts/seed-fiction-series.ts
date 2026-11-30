@@ -126,7 +126,7 @@ const SERIES: {
         headline: "The gate in the photo was her aunt’s old plot — sold in 2019",
         dek: "They had recycled the fence and the story.",
         cliffhanger: "A second call, different voice: ‘If you fly, use the evening Emirates. Morning is watched.’",
-        image: img("photo-1449844908441-88298767d95a"),
+        image: img("photo-1560518883-ce09059eeffa"),
         body: [
           "She zoomed the gate until the kanga pattern matched a photo from her cousin’s wedding. Same stain. Same missing slat.",
           "That land had been sold to a teacher cooperative. The teacher cooperative had put up a church. The church had a Facebook page with last Sunday’s service, and no fence like that.",
