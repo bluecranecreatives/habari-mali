@@ -33,6 +33,8 @@ export default async function CategoryPage({ params }: Props) {
     where: { categoryId: category.id },
   });
 
+  if (!articles.length) notFound();
+
   return (
     <div className="container-site py-10">
       <AnalyticsBeacon path={`/category/${slug}`} />
@@ -51,9 +53,6 @@ export default async function CategoryPage({ params }: Props) {
           <ArticleCard key={a.id} article={a} />
         ))}
       </div>
-      {!articles.length && (
-        <p className="text-muted mt-8">No published stories in this section yet.</p>
-      )}
     </div>
   );
 }

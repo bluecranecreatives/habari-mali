@@ -14,6 +14,8 @@ export default async function TopicPage({ params }: Props) {
     take: 40,
   });
 
+  if (!rows.length) notFound();
+
   return (
     <div className="container-site py-10">
       <div className="eyebrow">Topic</div>

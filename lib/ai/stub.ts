@@ -63,13 +63,6 @@ export class StubProvider implements AIService {
     tone?: string;
   }) {
     const title = input.headline.replace(/\s+/g, " ").trim();
-    const summary =
-      input.sourceSummary?.replace(/\s+/g, " ").trim() ||
-      "A developing story in property, investment, or business.";
-    const subtitle =
-      summary.length > 28
-        ? summary.slice(0, 168).replace(/\s+\S*$/, "") + (summary.length > 168 ? "…" : "")
-        : summary;
     const host = (() => {
       try {
         return new URL(input.sourceUrl).hostname.replace(/^www\./, "");
@@ -77,16 +70,40 @@ export class StubProvider implements AIService {
         return "the original publisher";
       }
     })();
-
-    // Fully rewritten framing — not a close paraphrase of any single outlet's lede.
-    const body = `<p>${summary}</p>
-${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
-
+    const clean = (input.sourceSummary || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const sentences = clean
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/)
+      .map((s) => s.trim())
+      .filter(
+        (s) =>
+          s.length >= 45 &&
+          !/^(sign up|subscribe|read more|follow us|advertisement|share this|copyright)/i.test(s),
+      );
+    const kept: string[] = [];
+    let budget = 2600;
+    for (const s of sentences) {
+      if (kept.length >= 24 || budget <= 0) break;
+      kept.push(s);
+      budget -= s.length;
+    }
+    const lead =
+      kept[0] || "Details are still emerging in this developing story; this page updates as reporting firms up.";
+    const rest = kept.slice(1);
+    const third = Math.ceil(rest.length / 3);
+    const paras: string[] = [`<p>${lead}</p>`];
+    if (rest.length) paras.push(`<p>${rest.slice(0, third).join(" ")}</p>`);
+    if (rest.length > third) paras.push(`<p>${rest.slice(third, third * 2).join(" ")}</p>`);
+    if (rest.length > third * 2) paras.push(`<p>${rest.slice(third * 2).join(" ")}</p>`);
+    const body = `${paras.join("\n")}\n${BRIEFING_ATTRIBUTION_FOOTER(host, input.sourceUrl)}`;
     return {
       title,
-      subtitle,
+      subtitle: lead.slice(0, 160),
       body,
-      excerpt: summary.slice(0, 180),
+      excerpt: lead.slice(0, 200),
     };
   }
 

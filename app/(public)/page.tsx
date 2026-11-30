@@ -5,20 +5,18 @@ import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { LocationPicker } from "@/components/geo/location-picker";
 import { ContinueReadingRail } from "@/components/engagement/continue-rail";
-import { FictionSeriesCard } from "@/components/engagement/fiction-cards";
 import { getReaderLocation } from "@/lib/geo/location";
 import {
   findInternationalArticles,
   findLocalArticles,
   findPublishedArticles,
 } from "@/lib/geo/query";
-import { prisma } from "@/lib/db";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
   const loc = await getReaderLocation();
-  const [latest, local, international, property, investment, blog, series] = await Promise.all([
+  const [latest, local, international, property, investment, blog] = await Promise.all([
     findPublishedArticles({ take: 8, preferLocal: true, location: loc }),
     findLocalArticles(4, loc),
     findInternationalArticles(6, loc),
@@ -42,19 +40,6 @@ export default async function HomePage() {
           { category: { slug: "blog" } },
           { contentType: { in: ["EDUCATIONAL", "EXPLAINER"] } },
         ],
-      },
-    }),
-    prisma.series.findMany({
-      where: { isFiction: true },
-      orderBy: { sortOrder: "asc" },
-      take: 3,
-      include: {
-        articles: {
-          where: { editorialStatus: "PUBLISHED" },
-          orderBy: { episodeNumber: "asc" },
-          take: 1,
-        },
-        _count: { select: { articles: true } },
       },
     }),
   ]);
@@ -105,36 +90,6 @@ export default async function HomePage() {
         )}
 
         <ContinueReadingRail />
-
-        {series.length > 0 && (
-          <section>
-            <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
-              <div>
-                <div className="eyebrow">Serialized fiction</div>
-                <h2 className="font-[family-name:var(--font-display)] text-3xl">Stories</h2>
-              </div>
-              <Link href="/blog?shelf=fiction" className="text-xs uppercase tracking-wider text-accent">
-                All series
-              </Link>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {series.map((s) => {
-                const first = s.articles[0];
-                return (
-                  <FictionSeriesCard
-                    key={s.id}
-                    title={s.title}
-                    description={s.description}
-                    coverImageUrl={s.coverImageUrl}
-                    episodeCount={s._count.articles}
-                    tagline={s.description?.split("—")[0]?.trim()}
-                    href={first ? `/article/${first.slug}` : "/blog?shelf=fiction"}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        )}
 
         {local.length > 0 && (
           <section>

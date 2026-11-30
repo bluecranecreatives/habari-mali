@@ -3,6 +3,7 @@ import { fingerprintTitle, hashUrl, createDraftFromSource } from "@/lib/editoria
 import { getAIService } from "@/lib/ai";
 import { getNewsApiConfig } from "@/lib/news/config";
 import { isHealthRelevantItem } from "@/lib/news/geo-tag";
+import { fetchArticleText, resolveGoogleNews } from "@/lib/news/reader";
 import { resolveNewsProvider } from "@/lib/news/providers";
 import type { NewsProvider, RawNewsItem } from "@/lib/news/types";
 
@@ -127,6 +128,19 @@ export async function runIngestionPipeline() {
     imported += 1;
 
     if (dup.isDuplicate || !config.autoDraft) continue;
+
+    // Wire feeds only carry a teaser; read the story page so the brief has substance.
+    // Google News links are wrappers — resolve them to the publisher first.
+    if ((sourceArticle.description || "").length < 900) {
+      const resolved = await resolveGoogleNews(item.url);
+      const fullText = await fetchArticleText(resolved);
+      const patch: { url?: string; description?: string } = {};
+      if (resolved !== item.url) patch.url = resolved;
+      if (fullText) patch.description = fullText.slice(0, 12000);
+      if (Object.keys(patch).length) {
+        await prisma.sourceArticle.update({ where: { id: sourceArticle.id }, data: patch });
+      }
+    }
 
     await createDraftFromSource({
       sourceArticleId: sourceArticle.id,

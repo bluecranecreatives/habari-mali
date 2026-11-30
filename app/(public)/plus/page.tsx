@@ -41,12 +41,7 @@ export default async function PlusPage({
 
       {(sp.welcome === "1" || member.isPlus) && (
         <p className="mt-6 border border-teal bg-teal/10 px-4 py-3 text-sm">
-          You’re on Plus{member.email ? ` as ${member.email}` : ""}. Enjoy fewer ads and early fiction.
-          Explore the{" "}
-          <Link href="/blog?shelf=fiction" className="underline text-teal-deep">
-            fiction shelf
-          </Link>
-          .
+          You’re on Plus{member.email ? ` as ${member.email}` : ""}. Enjoy fewer ads.
         </p>
       )}
       {sp.canceled === "1" && (

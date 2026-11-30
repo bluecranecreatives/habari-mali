@@ -9,10 +9,6 @@ import { getReaderMembership } from "@/lib/billing/membership";
 const staticLinks = [
   { href: "/news", label: "News" },
   { href: "/blog", label: "Blog" },
-  { href: "/category/property", label: "Property" },
-  { href: "/category/investment", label: "Investment" },
-  { href: "/category/markets", label: "Markets" },
-  { href: "/category/business", label: "Business" },
   { href: "/directory", label: "Directory" },
   { href: "/newsletter", label: "Newsletter" },
 ];
@@ -22,13 +18,33 @@ export async function SiteHeader() {
   let categories: { slug: string; name: string }[] = [];
   try {
     categories = await prisma.category.findMany({
-      where: { parentId: null, slug: { notIn: ["blog", "news"] } },
+      where: {
+        parentId: null,
+        slug: { notIn: ["blog", "news"] },
+        articles: { some: { editorialStatus: "PUBLISHED" } },
+      },
       orderBy: { sortOrder: "asc" },
       take: 6,
       select: { slug: true, name: true },
     });
   } catch {
     categories = [];
+  }
+
+  let hasBlog = true;
+  try {
+    hasBlog = (await prisma.article.count({
+      where: {
+        editorialStatus: "PUBLISHED",
+        OR: [
+          { isFiction: true },
+          { contentType: { in: ["EXPLAINER", "EDUCATIONAL"] } },
+          { category: { slug: { in: ["blog", "explainers"] } } },
+        ],
+      },
+    })) > 0;
+  } catch {
+    hasBlog = false;
   }
 
   const seenLabels = new Set<string>();
@@ -89,7 +105,7 @@ export async function SiteHeader() {
       </div>
       <nav className="border-t border-line overflow-x-auto">
         <ul className="container-site flex gap-5 py-2 text-[0.78rem] uppercase tracking-[0.12em] font-[family-name:var(--font-body)] whitespace-nowrap">
-          {nav.map((item) => (
+          {nav.filter((item) => item.href !== "/blog" || hasBlog).map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="text-ink-soft hover:text-teal-deep">
                 {item.label}
@@ -107,7 +123,44 @@ export async function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+async function getFooterLinks() {
+  let categories: { slug: string; name: string }[] = [];
+  let hasBlog = false;
+  try {
+    categories = await prisma.category.findMany({
+      where: {
+        parentId: null,
+        slug: { notIn: ["blog", "news"] },
+        articles: { some: { editorialStatus: "PUBLISHED" } },
+      },
+      orderBy: { sortOrder: "asc" },
+      take: 5,
+      select: { slug: true, name: true },
+    });
+    hasBlog = (await prisma.article.count({
+      where: {
+        editorialStatus: "PUBLISHED",
+        OR: [
+          { isFiction: true },
+          { contentType: { in: ["EXPLAINER", "EDUCATIONAL"] } },
+          { category: { slug: { in: ["blog", "explainers"] } } },
+        ],
+      },
+    })) > 0;
+  } catch {
+    categories = [];
+  }
+  return [
+    { href: "/news", label: "News" },
+    ...(hasBlog ? [{ href: "/blog", label: "Blog" }] : []),
+    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name })),
+    { href: "/newsletter", label: "Newsletter" },
+    { href: "/directory", label: "Directory" },
+  ];
+}
+
+export async function SiteFooter() {
+  const footerLinks = await getFooterLinks();
   return (
     <footer className="mt-16 border-t border-line bg-ink text-paper">
       <div className="container-site py-12 grid gap-8 md:grid-cols-4">
@@ -123,13 +176,10 @@ export function SiteFooter() {
         <div>
           <div className="eyebrow text-paper/60">Sections</div>
           <ul className="mt-3 space-y-2 text-sm text-paper/85">
-            <li><Link href="/news">News</Link></li>
-            <li><Link href="/blog">Blog</Link></li>
-            <li><Link href="/category/property">Property</Link></li>
-            <li><Link href="/category/investment">Investment</Link></li>
-            <li><Link href="/newsletter">Newsletter</Link></li>
+            {footerLinks.map((l) => (
+              <li key={l.href}><Link href={l.href}>{l.label}</Link></li>
+            ))}
             <li><Link href="/plus">Habari Mali Plus</Link></li>
-            <li><Link href="/directory">Directory</Link></li>
           </ul>
         </div>
         <div>

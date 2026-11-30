@@ -7,19 +7,19 @@ export const PLUS_PLAN = {
   intervalLabel: "month",
   currency: "usd",
   amountCents: 499,
-  tagline: "Support the newsroom. Read with fewer ads. Get extras early.",
+  tagline: "Support the newsroom. Read with fewer ads.",
   perks: [
     {
       title: "Fewer ads",
       detail: "We hide sidebar and in-article ad slots while you’re an active member.",
     },
     {
-      title: "Early fiction episodes",
-      detail: "Binge new serial episodes before they’re unlocked for everyone.",
+      title: "Early access",
+      detail: "Read new explainers and special briefings before they go wide.",
     },
     {
       title: "Member badge & continue reading",
-      detail: "A quiet Plus mark on your edition and priority on the fiction shelf.",
+      detail: "A quiet Plus mark on your edition and priority on your reading list.",
     },
     {
       title: "Support independent coverage",

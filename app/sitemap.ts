@@ -8,16 +8,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { editorialStatus: "PUBLISHED" },
       select: { slug: true, updatedAt: true },
     }),
-    prisma.category.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.author.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.tag.findMany({ select: { slug: true } }),
+    prisma.category.findMany({
+      where: { articles: { some: { editorialStatus: "PUBLISHED" } } },
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.author.findMany({
+      where: { articles: { some: { editorialStatus: "PUBLISHED" } } },
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.tag.findMany({
+      where: { articles: { some: { article: { editorialStatus: "PUBLISHED" } } } },
+      select: { slug: true },
+    }),
   ]);
 
   const now = new Date();
+  const hasBlog =
+    (await prisma.article.count({
+      where: {
+        editorialStatus: "PUBLISHED",
+        OR: [
+          { isFiction: true },
+          { contentType: { in: ["EXPLAINER", "EDUCATIONAL"] } },
+          { category: { slug: { in: ["blog", "explainers"] } } },
+        ],
+      },
+    })) > 0;
   return [
     { url: siteUrl("/"), lastModified: now, changeFrequency: "hourly", priority: 1 },
     { url: siteUrl("/news"), lastModified: now, changeFrequency: "hourly", priority: 0.9 },
-    { url: siteUrl("/blog"), lastModified: now, changeFrequency: "daily", priority: 0.8 },
+    ...(hasBlog ? [{ url: siteUrl("/blog"), lastModified: now, changeFrequency: "daily" as const, priority: 0.8 }] : []),
     { url: siteUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: siteUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.4 },
     { url: siteUrl("/directory"), changeFrequency: "weekly", priority: 0.6 },

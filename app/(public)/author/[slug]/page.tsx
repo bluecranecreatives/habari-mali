@@ -24,6 +24,8 @@ export default async function AuthorPage({ params }: Props) {
     orderBy: { publishedAt: "desc" },
   });
 
+  if (!articles.length) notFound();
+
   return (
     <div className="container-site py-10">
       <div className="eyebrow">Author</div>

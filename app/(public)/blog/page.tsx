@@ -1,56 +1,25 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/db";
 import { ArticleCard } from "@/components/editorial/article-card";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { LocationPicker } from "@/components/geo/location-picker";
 import { ContinueReadingRail } from "@/components/engagement/continue-rail";
-import {
-  FictionEpisodeCard,
-  FictionSeriesCard,
-} from "@/components/engagement/fiction-cards";
 import { getReaderLocation } from "@/lib/geo/location";
 import { findPublishedArticles } from "@/lib/geo/query";
 
 export const metadata: Metadata = {
-  title: "Blog & Fiction",
-  description:
-    "Explainers, analysis, and serialized fiction from Habari Mali.",
+  title: "Blog",
+  description: "Explainers and analysis from Habari Mali.",
 };
 export const revalidate = 60;
 
-type Props = { searchParams: Promise<{ shelf?: string }> };
-
-export default async function BlogPage({ searchParams }: Props) {
-  const sp = await searchParams;
-  const shelf = sp.shelf || "all";
+export default async function BlogPage() {
   const loc = await getReaderLocation();
 
-  const [seriesList, fictionEps, explainers] = await Promise.all([
-    prisma.series.findMany({
-      where: { isFiction: true },
-      orderBy: { sortOrder: "asc" },
-      include: {
-        articles: {
-          where: { editorialStatus: "PUBLISHED" },
-          orderBy: { episodeNumber: "asc" },
-          take: 1,
-        },
-        _count: { select: { articles: true } },
-      },
-    }),
-    prisma.article.findMany({
-      where: { editorialStatus: "PUBLISHED", isFiction: true },
-      include: {
-        author: true,
-        category: true,
-        series: { include: { _count: { select: { articles: true } } } },
-      },
-      orderBy: [{ publishedAt: "desc" }],
-      take: 12,
-    }),
+  const [explainers] = await Promise.all([
     findPublishedArticles({
       take: 12,
       preferLocal: true,
@@ -65,6 +34,8 @@ export default async function BlogPage({ searchParams }: Props) {
     }),
   ]);
 
+  if (!explainers.length) notFound();
+
   return (
     <div>
       <AnalyticsBeacon path="/blog" />
@@ -75,30 +46,11 @@ export default async function BlogPage({ searchParams }: Props) {
             <div className="max-w-2xl">
               <div className="eyebrow text-paper/55">Blog</div>
               <h1 className="mt-3 font-[family-name:var(--font-display)] text-5xl md:text-6xl tracking-tight">
-                Analysis &amp; Fiction
+                Explainers &amp; Analysis
               </h1>
               <p className="mt-4 text-paper/75 leading-relaxed text-lg">
-                Explainers and analysis, plus labeled serialized fiction.
+                Clear, sourced explainers from Habari Mali — context behind property, markets, and business.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2 text-xs uppercase tracking-wider">
-                {[
-                  { id: "all", label: "Everything", href: "/blog" },
-                  { id: "fiction", label: "Fiction series", href: "/blog?shelf=fiction" },
-                  { id: "explainers", label: "Explainers", href: "/blog?shelf=explainers" },
-                ].map((t) => (
-                  <Link
-                    key={t.id}
-                    href={t.href}
-                    className={`px-3 py-1.5 border ${
-                      shelf === t.id
-                        ? "border-accent bg-accent/20 text-paper"
-                        : "border-paper/25 text-paper/80"
-                    }`}
-                  >
-                    {t.label}
-                  </Link>
-                ))}
-              </div>
             </div>
             <div className="bg-paper text-ink">
               <LocationPicker currentLabel={loc.label} />
@@ -111,101 +63,40 @@ export default async function BlogPage({ searchParams }: Props) {
         <ContinueReadingRail />
         <AdSlot placement="LEADERBOARD" />
 
-        {(shelf === "all" || shelf === "fiction") && (
-          <section>
+        <section className="grid lg:grid-cols-3 gap-10">
+          <div className="lg:col-span-2">
             <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
-              <div>
-                <div className="eyebrow">Fiction</div>
-                <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl">
-                  Fiction series
-                </h2>
-              </div>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl">Explainers &amp; analysis</h2>
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {seriesList.map((s) => {
-                const first = s.articles[0];
-                const tagline = s.description?.split("—")[0]?.trim();
-                return (
-                  <FictionSeriesCard
-                    key={s.id}
-                    title={s.title}
-                    description={s.description}
-                    coverImageUrl={s.coverImageUrl}
-                    episodeCount={s._count.articles}
-                    tagline={tagline}
-                    href={first ? `/article/${first.slug}` : "/blog?shelf=fiction"}
-                  />
-                );
-              })}
-              {!seriesList.length && (
-                <p className="text-sm text-muted md:col-span-3">
-                  Fiction series seeding… run <code>npm run seed:fiction</code>.
-                </p>
+            <div className="grid sm:grid-cols-2 gap-8">
+              {explainers.map((a) => (
+                <ArticleCard key={a.id} article={a} />
+              ))}
+              {!explainers.length && (
+                <p className="text-sm text-muted">Publish Blog / Explainer pieces from the CMS.</p>
               )}
             </div>
-          </section>
-        )}
-
-        {(shelf === "all" || shelf === "fiction") && fictionEps.length > 0 && (
-          <section>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl border-b border-line pb-2 mb-6">
-              Latest episodes
-            </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {fictionEps.map((a) => (
-                <FictionEpisodeCard
-                  key={a.id}
-                  title={a.title}
-                  subtitle={a.subtitle}
-                  image={a.featuredImageUrl}
-                  href={`/article/${a.slug}`}
-                  episodeLabel={
-                    a.series?.title
-                      ? `Ep ${a.episodeNumber}/${a.series._count.articles} · ${a.series.title}`
-                      : a.localeLabel || "Fiction"
-                  }
-                />
-              ))}
+          </div>
+          <aside className="space-y-6">
+            <AdSlot placement="SIDEBAR" />
+            <div className="bg-ink text-paper p-5">
+              <div className="eyebrow text-paper/60">Newsletter</div>
+              <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">
+                Newsletter
+              </h3>
+              <p className="mt-2 text-sm text-paper/70 mb-4">
+                Markets, property, and new fiction episodes.
+              </p>
+              <NewsletterForm topics={["blog", "property"]} />
+              <Link
+                href="/plus"
+                className="inline-block mt-4 text-xs uppercase tracking-wider text-accent underline"
+              >
+                Habari Mali Plus · $4.99/mo
+              </Link>
             </div>
-          </section>
-        )}
-
-        {(shelf === "all" || shelf === "explainers") && (
-          <section className="grid lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-2">
-              <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
-                <h2 className="font-[family-name:var(--font-display)] text-3xl">Explainers &amp; analysis</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-8">
-                {explainers.map((a) => (
-                  <ArticleCard key={a.id} article={a} />
-                ))}
-                {!explainers.length && (
-                  <p className="text-sm text-muted">Publish Blog / Explainer pieces from the CMS.</p>
-                )}
-              </div>
-            </div>
-            <aside className="space-y-6">
-              <AdSlot placement="SIDEBAR" />
-              <div className="bg-ink text-paper p-5">
-                <div className="eyebrow text-paper/60">Newsletter</div>
-                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl">
-                  Newsletter
-                </h3>
-                <p className="mt-2 text-sm text-paper/70 mb-4">
-                  Markets, property, and new fiction episodes.
-                </p>
-                <NewsletterForm topics={["blog", "fiction", "property"]} />
-                <Link
-                  href="/plus"
-                  className="inline-block mt-4 text-xs uppercase tracking-wider text-accent underline"
-                >
-                  Habari Mali Plus · $4.99/mo
-                </Link>
-              </div>
-            </aside>
-          </section>
-        )}
+          </aside>
+        </section>
       </div>
     </div>
   );

@@ -122,14 +122,23 @@ export async function fetchRssFeed(feedUrl: string, limit = 10): Promise<RawNews
       attr(block, "link", "href") ||
       tag(block, "guid") ||
       tag(block, "id");
-    const description = tag(block, "description") || tag(block, "summary") || tag(block, "content");
+    const description = (
+      [
+        tag(block, "content:encoded"),
+        tag(block, "description"),
+        tag(block, "summary"),
+        tag(block, "content"),
+      ]
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length)[0] || ""
+    ).slice(0, 12000);
     const publishedAt =
       tag(block, "pubDate") || tag(block, "published") || tag(block, "updated") || undefined;
     const imageUrl = pickBestImage(block);
 
     return {
       title: cleanTitle(title, outlet) || "Untitled",
-      description: description?.slice(0, 500),
+      description: description || undefined,
       url: link,
       imageUrl,
       publishedAt: publishedAt ? new Date(publishedAt).toISOString() : undefined,
