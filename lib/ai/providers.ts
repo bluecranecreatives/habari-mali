@@ -2,6 +2,7 @@ import type { AIService, SocialPlatform } from "@/lib/ai/types";
 import { BRIEFING_SYSTEM_PROMPT } from "@/lib/ai/briefing-policy";
 import { fictionSystemPrompt } from "@/lib/ai/fiction-guidelines";
 import { StubProvider } from "@/lib/ai/stub";
+import { pickHook } from "@/lib/editorial/hooks";
 
 type ChatFn = (system: string, user: string) => Promise<string | null>;
 
@@ -65,14 +66,16 @@ async function articleViaChat(
     tone?: string;
   },
 ) {
+  const hook = pickHook(input.headline);
   const content = await chat(
-    `${BRIEFING_SYSTEM_PROMPT}\nTone override: ${input.tone || "precise, international, non-sensational"}.`,
+    `${BRIEFING_SYSTEM_PROMPT}\nTone override: ${input.tone || "precise, international, non-sensational"}.\nOpening hook: ${hook.name} — ${hook.article}`,
     JSON.stringify({
       headline: input.headline,
       sourceSummary: input.sourceSummary,
       sourceUrl: input.sourceUrl,
+      hook,
       rules:
-        "Write a short news report. No section headings. Attribute the publisher once. Quiet source link at the end.",
+        "Write a clean news brief in a natural human voice. Vary sentence rhythm; avoid stock transitions and AI phrasing. Name the outlet once, in the first paragraph, then refer to people, companies and institutions by name — no source-name repetition. One quiet source link at the end. No legal essays. No advice disclaimers.",
     }),
   );
   if (!content) return stub.generateArticle(input);
@@ -125,17 +128,22 @@ async function campaignViaChat(chat: ChatFn, stub: StubProvider, input: {
     "WHATSAPP",
     "TELEGRAM",
   ];
+  const hook = pickHook(input.brief);
   const content = await chat(
     `You are Habari Mali's social editor. Create ORIGINAL platform-adapted posts from an editor brief.
 Never give investment advice. Never invent statistics. Tone: precise, calm, international.
 Return JSON only: { "title": string, "imagePrompt": string, "variants": [ { "platform": string, "content": string } ] }
 Platforms required: ${platforms.join(", ")}.
 Rules:
-- X: max ~260 chars including URL
-- INSTAGRAM: caption with line breaks; no mandatory URL
-- LINKEDIN: professional, 2 short paragraphs + hashtags
-- FACEBOOK: conversational + link
-- WHATSAPP/TELEGRAM: short share text
+- Open every variant with a ${hook.name} hook: ${hook.social}
+- X: max ~260 chars including URL; one idea, one stat
+- THREADS: conversational, 2-4 short lines, no hashtag wall
+- INSTAGRAM: first line under 125 chars, then 3-5 short lines; max 3 hashtags
+- LINKEDIN: one original observation, 2 short paragraphs, no "I'm excited to share"
+- FACEBOOK: conversational + link, end with a question
+- TIKTOK/YOUTUBE SHORTS: 6-10 word on-screen line + short caption
+- WHATSAPP/TELEGRAM: 1-2 sentences + link
+- Voice: natural, specific, no AI phrasing, no source-name spam; attribute at most once, quietly.
 Include linkUrl when provided.`,
     JSON.stringify({ brief: input.brief, linkUrl: input.linkUrl || null, platforms }),
   );

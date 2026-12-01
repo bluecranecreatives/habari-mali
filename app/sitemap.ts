@@ -6,7 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, categories, authors, tags] = await Promise.all([
     prisma.article.findMany({
       where: { editorialStatus: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, featuredImageUrl: true },
     }),
     prisma.category.findMany({
       where: { articles: { some: { editorialStatus: "PUBLISHED" } } },
@@ -48,6 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: a.updatedAt,
       changeFrequency: "daily" as const,
       priority: 0.8,
+      images: a.featuredImageUrl
+        ? [a.featuredImageUrl.startsWith("http") ? a.featuredImageUrl : siteUrl(a.featuredImageUrl)]
+        : undefined,
     })),
     ...categories.map((c) => ({
       url: siteUrl(`/category/${c.slug}`),

@@ -1,5 +1,8 @@
 import { siteUrl } from "@/lib/utils";
 
+const absoluteImage = (url?: string | null) =>
+  url ? (/^https?:\/\//i.test(url) ? url : siteUrl(url)) : undefined;
+
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
@@ -38,13 +41,14 @@ export function articleSchema(article: {
   featuredImageUrl?: string | null;
   author: { name: string; slug: string };
   category: { name: string };
+  tags?: { tag: { name: string } }[];
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
     description: article.seoDescription || article.subtitle || undefined,
-    image: article.featuredImageUrl ? [article.featuredImageUrl] : undefined,
+    image: absoluteImage(article.featuredImageUrl) ? [absoluteImage(article.featuredImageUrl)!] : undefined,
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt.toISOString(),
     author: {
@@ -59,6 +63,10 @@ export function articleSchema(article: {
     },
     mainEntityOfPage: siteUrl(`/article/${article.slug}`),
     articleSection: article.category.name,
+    inLanguage: "en",
+    keywords: article.tags?.length ? article.tags.map((t) => t.tag.name).join(", ") : undefined,
+    wordCount: article.body.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length,
+    isPartOf: { "@type": "WebSite", url: siteUrl("/") },
     isAccessibleForFree: true,
   };
 }

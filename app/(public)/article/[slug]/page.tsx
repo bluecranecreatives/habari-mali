@@ -21,22 +21,41 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const article = await prisma.article.findUnique({ where: { slug } });
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    include: { author: true },
+  });
   if (!article || article.editorialStatus !== "PUBLISHED") return { title: "Article" };
+  const image = article.ogImageUrl || article.featuredImageUrl;
+  const absoluteImage = image ? (image.startsWith("http") ? image : absoluteUrl(image)) : undefined;
   return {
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.subtitle || undefined,
     alternates: { canonical: article.canonicalUrl || absoluteUrl(`/article/${article.slug}`) },
+    robots: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+    authors: [{ name: article.author.name, url: absoluteUrl(`/author/${article.author.slug}`) }],
     openGraph: {
       title: article.seoTitle || article.title,
       description: article.seoDescription || article.subtitle || undefined,
       type: "article",
-      images: article.ogImageUrl || article.featuredImageUrl || undefined,
+      url: absoluteUrl(`/article/${article.slug}`),
+      siteName: "Habari Mali",
+      locale: "en_US",
+      publishedTime: article.publishedAt?.toISOString(),
+      modifiedTime: article.updatedAt.toISOString(),
+      images: absoluteImage ? [absoluteImage] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: article.seoTitle || article.title,
       description: article.seoDescription || article.subtitle || undefined,
+      images: absoluteImage ? [absoluteImage] : undefined,
     },
   };
 }
