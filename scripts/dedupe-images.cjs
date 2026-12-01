@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
- * Cap reuse of any one real photo at two articles. Extra articles that share
- * a photo (beyond syndicated copies of the same story cluster) fall back to
- * their own headline card. Run: node scripts/dedupe-images.cjs [--dry]
+ * One photo, one story type: keep each real image inside a single category
+ * (max two articles, syndicated copies exempt). Anything else falls back to
+ * its own headline card. Run: node scripts/dedupe-images.cjs [--dry]
  */
 const { PrismaClient } = require("@prisma/client");
 
@@ -55,20 +55,26 @@ async function main() {
 
   const updates = [];
   for (const [, list] of groups) {
-    if (list.length <= CAP) continue;
-    const keptClusters = new Set();
-    let kept = 0;
+    const counts = new Map();
     for (const a of list) {
+      const c = (a.category && a.category.slug) || "uncat";
+      counts.set(c, (counts.get(c) || 0) + 1);
+    }
+    const ownerCat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    let kept = 0;
+    const keptClusters = new Set();
+    for (const a of list) {
+      const cat = (a.category && a.category.slug) || "uncat";
       const cluster = a.storyClusterId || null;
       const sameStory = cluster && keptClusters.has(cluster);
-      if (kept < CAP || sameStory) {
+      if (sameStory || (cat === ownerCat && kept < CAP)) {
         kept += 1;
         if (cluster) keptClusters.add(cluster);
         continue;
       }
       updates.push({
         id: a.id,
-        url: clean(cardUrl(a.title, a.category?.slug)),
+        url: clean(cardUrl(a.title, cat)),
         alt: clean(`${a.title.slice(0, 92)} — ${a.category?.name || "News"}`),
       });
     }

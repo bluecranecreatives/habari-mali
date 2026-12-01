@@ -232,6 +232,52 @@ export async function queueSocialDrafts(articleId: string) {
   }
 }
 
+/** One story type, one image: refuse art already used by a different category. */
+async function imageIsClearForCategory(url: string, categoryId: string): Promise<boolean> {
+  const identity = (raw: string) => {
+    const m = raw.match(/images\.unsplash\.com\/(photo-[a-z0-9-]+)/i);
+    if (m) return `unsplash:${m[1].toLowerCase()}`;
+    try {
+      const u = new URL(raw);
+      return `${u.hostname}${u.pathname}`.toLowerCase();
+    } catch {
+      return raw.toLowerCase();
+    }
+  };
+  const key = identity(url);
+  const select = { id: true, featuredImageUrl: true, categoryId: true } as const;
+  const [exact, recent] = await Promise.all([
+    prisma.article.findMany({ where: { featuredImageUrl: url }, select, take: 60 }),
+    prisma.article.findMany({ orderBy: { createdAt: "desc" }, take: 2000, select }),
+  ]);
+  const seen = new Set<string>();
+  let sameCategory = 0;
+  for (const row of [...exact, ...recent]) {
+    if (seen.has(row.id)) continue;
+    seen.add(row.id);
+    if (!row.featuredImageUrl || identity(row.featuredImageUrl) !== key) continue;
+    if (row.categoryId !== categoryId) return false;
+    sameCategory += 1;
+  }
+  return sameCategory < 2;
+}
+
+async function draftImageUrl(
+  rawImage: string | null | undefined,
+  title: string,
+  category: { id: string; slug: string },
+) {
+  const wire =
+    rawImage && !isWeakImageUrl(rawImage)
+      ? upgradeSyndicatedImageUrl(rawImage.replace(/&amp;/gi, "&"))
+      : null;
+  const usable = wire && (await imageIsClearForCategory(wire, category.id)) ? wire : null;
+  return (
+    usable ||
+    `/api/card?t=${encodeURIComponent(title.slice(0, 110))}&c=${encodeURIComponent(category.slug)}&v=3`
+  );
+}
+
 export async function createDraftFromSource(opts: {
   sourceArticleId: string;
   authorId: string;
@@ -299,10 +345,7 @@ export async function createDraftFromSource(opts: {
       factCheckStatus: fact.overallStatus,
       seoTitle: seo.seoTitle,
       seoDescription: seo.seoDescription,
-      featuredImageUrl:
-        sourceArticle.imageUrl && !isWeakImageUrl(sourceArticle.imageUrl)
-          ? upgradeSyndicatedImageUrl(sourceArticle.imageUrl.replace(/&amp;/gi, "&"))
-          : `/api/card?t=${encodeURIComponent(generated.title.slice(0, 110))}&c=${encodeURIComponent(category.slug)}&v=3`,
+      featuredImageUrl: await draftImageUrl(sourceArticle.imageUrl, generated.title, category),
       searchText: `${generated.title} ${generated.subtitle} ${plain}`.toLowerCase(),
       sourceArticleId: sourceArticle.id,
       storyClusterId: sourceArticle.storyClusterId,
