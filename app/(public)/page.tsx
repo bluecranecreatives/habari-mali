@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatRelativeDate } from "@/lib/utils";
 import { ArticleCard } from "@/components/editorial/article-card";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
@@ -18,7 +19,7 @@ export const revalidate = 60;
 export default async function HomePage() {
   const loc = await getReaderLocation();
   const [latest, local, international, property, investment, blog] = await Promise.all([
-    findPublishedArticles({ take: 8, preferLocal: true, location: loc }),
+    findPublishedArticles({ take: 8, location: loc }),
     findLocalArticles(4, loc),
     findInternationalArticles(6, loc),
     findPublishedArticles({
@@ -57,7 +58,7 @@ export default async function HomePage() {
           <span className="uppercase tracking-[0.16em] text-accent shrink-0">Breaking</span>
           {breaking.map((b) => (
             <Link key={b.id} href={`/article/${b.slug}`} className="hover:underline shrink-0">
-              {b.title}
+              {b.title} <span className="opacity-60">· {formatRelativeDate(b.publishedAt)}</span>
             </Link>
           ))}
         </div>

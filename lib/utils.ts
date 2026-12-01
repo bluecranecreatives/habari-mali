@@ -56,6 +56,21 @@ export function formatRelativeTime(date: Date | string | null | undefined, now =
   return formatDate(d);
 }
 
+export const formatRelativeDate = formatRelativeTime;
+
+export function formatExactStamp(date: Date | string | null | undefined) {
+  if (!date) return "";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function absoluteUrl(path: string) {
   return siteUrl(path);
 }

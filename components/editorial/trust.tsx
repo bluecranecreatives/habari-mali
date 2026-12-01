@@ -48,7 +48,7 @@ export function TrustMeta({
       {updatedAt && publishedAt && updatedAt.getTime() - publishedAt.getTime() > 6 * 60 * 60 * 1000 && (
         <div className="flex gap-2">
           <dt className="uppercase tracking-wider">Updated</dt>
-          <dd>{updatedAt.toISOString().slice(0, 10)}</dd>
+          <dd><PublishedTime date={updatedAt} /></dd>
         </div>
       )}
       {reviewerName && (

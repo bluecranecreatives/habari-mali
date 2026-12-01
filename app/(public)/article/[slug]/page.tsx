@@ -114,7 +114,9 @@ export default async function ArticlePage({ params }: Props) {
   for (const a of [...relatedLinked, ...relatedFallback]) {
     relatedMap.set(a.id, a as (typeof relatedFallback)[number]);
   }
-  const related = Array.from(relatedMap.values()).slice(0, 6);
+  const related = Array.from(relatedMap.values())
+    .sort((a, b) => (b.publishedAt?.getTime() || 0) - (a.publishedAt?.getTime() || 0))
+    .slice(0, 6);
   const continueReading = related.slice(0, 4);
   const relatedCards = related.slice(0, 3);
 
