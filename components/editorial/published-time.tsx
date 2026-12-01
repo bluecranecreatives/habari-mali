@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatDate, formatRelativeTime } from "@/lib/utils";
+import { formatExactStamp, formatRelativeTime } from "@/lib/utils";
 
 export function PublishedTime({
   date,
@@ -22,7 +22,7 @@ export function PublishedTime({
   if (Number.isNaN(d.getTime())) return null;
 
   return (
-    <time dateTime={d.toISOString()} title={formatDate(d) || undefined}>
+    <time dateTime={d.toISOString()} title={formatExactStamp(d) || undefined}>
       {label}
     </time>
   );
