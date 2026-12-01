@@ -22,7 +22,7 @@ export function FictionSeriesCard({
   return (
     <Link
       href={href}
-      className="group relative block overflow-hidden border border-line bg-ink text-paper shadow-[0_12px_40px_rgba(11,31,36,0.18)] hover:border-accent transition-colors"
+      className="group relative block overflow-hidden border border-line bg-black text-white shadow-[0_12px_40px_rgba(11,31,36,0.18)] hover:border-accent transition-colors"
     >
       <div className="relative aspect-[4/5] sm:aspect-[16/11] overflow-hidden">
         {coverImageUrl ? (
@@ -34,14 +34,14 @@ export function FictionSeriesCard({
             className="object-cover scale-105 group-hover:scale-110 transition-transform duration-700 ease-out"
           />
         ) : (
-          <div className="absolute inset-0 bg-ink-soft" />
+          <div className="absolute inset-0 bg-neutral-900" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" />
         <div className="absolute top-3 left-3 flex flex-wrap gap-2">
           <span className="bg-accent text-paper text-[0.65rem] uppercase tracking-[0.14em] px-2 py-1">
             Fiction
           </span>
-          <span className="bg-paper/15 backdrop-blur-sm text-paper text-[0.65rem] uppercase tracking-[0.14em] px-2 py-1">
+          <span className="bg-black/45 backdrop-blur-sm text-white text-[0.65rem] uppercase tracking-[0.14em] px-2 py-1">
             {episodeCount} episodes
           </span>
         </div>
@@ -49,14 +49,14 @@ export function FictionSeriesCard({
           <p className="text-[0.7rem] uppercase tracking-[0.16em] text-accent font-semibold">
             {hook}
           </p>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl md:text-3xl leading-tight group-hover:text-paper">
+          <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl md:text-3xl leading-tight group-hover:text-white">
             {title}
           </h3>
-          <p className="mt-2 text-sm text-paper/75 line-clamp-2 leading-relaxed">
+          <p className="mt-2 text-sm text-white/75 line-clamp-2 leading-relaxed">
             {description}
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-paper">
-            <span className="bg-accent px-3 py-1.5 group-hover:bg-teal transition-colors">
+          <div className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-white">
+            <span className="bg-accent text-paper px-3 py-1.5 group-hover:bg-teal transition-colors">
               Start episode 1 →
             </span>
           </div>
@@ -91,11 +91,11 @@ export function FictionEpisodeCard({
             className="object-cover group-hover:scale-[1.04] transition-transform duration-500"
           />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-90" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-90" />
         <span className="absolute top-2 left-2 bg-accent text-paper text-[0.65rem] uppercase tracking-wider px-2 py-1">
           {episodeLabel || "Fiction"}
         </span>
-        <span className="absolute bottom-2 right-2 text-[0.65rem] uppercase tracking-wider text-paper/90 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute bottom-2 right-2 text-[0.65rem] uppercase tracking-wider text-white/90 opacity-0 group-hover:opacity-100 transition-opacity">
           Read →
         </span>
       </div>
