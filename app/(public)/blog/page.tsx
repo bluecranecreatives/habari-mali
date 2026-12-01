@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArticleCard } from "@/components/editorial/article-card";
+import { FictionShelf } from "@/components/engagement/fiction-shelf";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
 };
 export const revalidate = 60;
 
-export default async function BlogPage() {
+type Props = { searchParams: Promise<{ shelf?: string }> };
+
+export default async function BlogPage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const fiction = sp.shelf === "fiction";
   const loc = await getReaderLocation();
 
   const [explainers] = await Promise.all([
@@ -34,7 +39,7 @@ export default async function BlogPage() {
     }),
   ]);
 
-  if (!explainers.length) notFound();
+  if (!explainers.length && !fiction) notFound();
 
   return (
     <div>
@@ -51,6 +56,20 @@ export default async function BlogPage() {
               <p className="mt-4 text-paper/75 leading-relaxed text-lg">
                 Clear, sourced explainers from Habari Mali — context behind property, markets, and business.
               </p>
+              <div className="mt-6 flex flex-wrap gap-2 text-xs uppercase tracking-wider">
+                <Link
+                  href="/blog"
+                  className={`px-3 py-1.5 border ${!fiction ? "border-accent bg-accent/20 text-paper" : "border-paper/25 text-paper/80"}`}
+                >
+                  Explainers
+                </Link>
+                <Link
+                  href="/blog?shelf=fiction"
+                  className={`px-3 py-1.5 border ${fiction ? "border-accent bg-accent/20 text-paper" : "border-paper/25 text-paper/80"}`}
+                >
+                  Serial fiction
+                </Link>
+              </div>
             </div>
             <div className="bg-paper text-ink">
               <LocationPicker currentLabel={loc.label} />
@@ -63,6 +82,9 @@ export default async function BlogPage() {
         <ContinueReadingRail />
         <AdSlot placement="LEADERBOARD" />
 
+        {fiction ? (
+          <FictionShelf variant="full" />
+        ) : (
         <section className="grid lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2">
             <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
@@ -97,6 +119,7 @@ export default async function BlogPage() {
             </div>
           </aside>
         </section>
+        )}
       </div>
     </div>
   );

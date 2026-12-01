@@ -5,6 +5,7 @@ import { NewsletterForm } from "@/components/marketing/newsletter-form";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { LocationPicker } from "@/components/geo/location-picker";
 import { ContinueReadingRail } from "@/components/engagement/continue-rail";
+import { FictionShelf } from "@/components/engagement/fiction-shelf";
 import { getReaderLocation } from "@/lib/geo/location";
 import {
   findInternationalArticles,
@@ -149,6 +150,7 @@ export default async function HomePage() {
         <Section title="Property" href="/category/property" articles={property} />
         <Section title="Investment" href="/category/investment" articles={investment} />
         <Section title="From the blog" href="/blog" articles={blog} />
+        <FictionShelf />
       </div>
     </div>
   );
