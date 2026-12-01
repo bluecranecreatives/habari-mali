@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArticleCard } from "@/components/editorial/article-card";
+import { FictionShelf } from "@/components/engagement/fiction-shelf";
 import { AnalyticsBeacon } from "@/components/analytics/beacon";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { NewsletterForm } from "@/components/marketing/newsletter-form";
@@ -66,6 +67,16 @@ export default async function BlogPage({ searchParams }: Props) {
                 >
                   Explainers
                 </Link>
+                <Link
+                  href="/blog?shelf=fiction"
+                  className={
+                    fiction
+                      ? "text-ink font-medium border-b-2 border-teal pb-0.5"
+                      : "text-muted hover:text-ink border-b-2 border-transparent pb-0.5"
+                  }
+                >
+                  Serial fiction
+                </Link>
               </nav>
               <div className="border border-line bg-paper">
                 <LocationPicker currentLabel={loc.label} />
@@ -79,7 +90,9 @@ export default async function BlogPage({ searchParams }: Props) {
         <ContinueReadingRail />
         <AdSlot placement="LEADERBOARD" />
 
-        {fiction ? null : (
+        {fiction ? (
+          <FictionShelf variant="full" />
+        ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <section className="lg:col-span-8">
               {explainers[0] ? (
