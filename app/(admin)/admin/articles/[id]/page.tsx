@@ -91,7 +91,7 @@ export default async function AdminArticleDetailPage({ params }: Props) {
           Control who sees this story. Global/International reach everyone; Regional/National/Local
           match the reader&apos;s edition.
         </p>
-        <div className="grid md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="text-sm">
             Scope
             <select

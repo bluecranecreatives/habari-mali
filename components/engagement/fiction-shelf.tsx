@@ -21,7 +21,7 @@ export async function FictionShelf({ variant = "compact" }: { variant?: "compact
   if (!series.length) return null;
 
   return (
-    <section>
+    <section data-reveal>
       <div className="flex items-end justify-between border-b border-line pb-2 mb-6">
         <div>
           <div className="eyebrow text-accent">Fiction</div>
@@ -31,7 +31,7 @@ export async function FictionShelf({ variant = "compact" }: { variant?: "compact
           All serials
         </Link>
       </div>
-      <div className="grid md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {series.map((s) => (
           <FictionSeriesCard
             key={s.id}

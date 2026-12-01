@@ -54,7 +54,10 @@ function CardImage({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden bg-paper-deep ${className || ""}`}>
+    <div
+      className={`relative overflow-hidden bg-paper-deep ${className || ""}`}
+      data-parallax={tone === "hero" ? "" : undefined}
+    >
       <SmartImage
         src={src}
         alt=""

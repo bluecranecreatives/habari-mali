@@ -97,7 +97,7 @@ export default async function AdminAdsPage({ searchParams }: Props) {
         <div className="border border-teal bg-paper p-4 text-sm font-medium">{flash}</div>
       )}
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="border border-line bg-paper p-4">
           <div className="text-xs uppercase tracking-wider text-muted">Impressions</div>
           <div className="text-3xl font-[family-name:var(--font-display)] mt-1">
@@ -262,7 +262,7 @@ export default async function AdminAdsPage({ searchParams }: Props) {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-4 gap-3 text-sm border border-line p-3 bg-paper-deep/40">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm border border-line p-3 bg-paper-deep/40">
                   <div>
                     <div className="text-xs text-muted uppercase tracking-wider">Impressions</div>
                     <div className="font-[family-name:var(--font-display)] text-xl">{ad.impressions}</div>

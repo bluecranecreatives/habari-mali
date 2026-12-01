@@ -150,7 +150,7 @@ export default async function AdPartnersPage() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="border border-line bg-paper p-4">
           <div className="text-xs uppercase tracking-wider text-muted">Est. earnings</div>
           <div className="text-2xl font-[family-name:var(--font-display)] mt-1">

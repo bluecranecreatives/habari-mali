@@ -18,7 +18,7 @@ export default async function AdminAnalyticsPage() {
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           ["Page views", summary.pageViews],
           ["Sessions", summary.uniqueSessions],
@@ -39,7 +39,7 @@ export default async function AdminAnalyticsPage() {
             Full monitoring
           </Link>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <div className="border border-line bg-paper p-4">
             <div className="text-xs uppercase tracking-wider text-muted">Ad impressions</div>
             <div className="text-3xl font-[family-name:var(--font-display)] mt-2">

@@ -102,7 +102,7 @@ export default async function HomePage() {
                 Local desk
               </Link>
             </div>
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {local.map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}
@@ -110,7 +110,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section className="grid lg:grid-cols-3 gap-10">
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           <div className="lg:col-span-2 space-y-8">
             <div className="flex items-end justify-between border-b border-line pb-2">
               <h2 className="font-[family-name:var(--font-display)] text-3xl">Latest</h2>
@@ -118,7 +118,7 @@ export default async function HomePage() {
                 View all
               </Link>
             </div>
-            <div className="grid sm:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
               {rail.map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}
@@ -174,7 +174,7 @@ function Section({
           Section
         </Link>
       </div>
-      <div className="grid md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {articles.map((a) => (
           <ArticleCard key={a.id} article={a} />
         ))}

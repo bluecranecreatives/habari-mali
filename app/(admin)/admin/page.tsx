@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
         </form>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className="border border-line bg-paper p-4 hover:border-teal">
             <div className="text-xs uppercase tracking-wider text-muted">{c.label}</div>
@@ -67,7 +67,7 @@ export default async function AdminDashboard() {
             Earnings detail
           </Link>
         </div>
-        <div className="grid sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="border border-line bg-paper p-4">
             <div className="text-xs uppercase tracking-wider text-muted">Impressions</div>
             <div className="text-2xl font-[family-name:var(--font-display)] mt-1">

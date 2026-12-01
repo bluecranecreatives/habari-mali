@@ -52,7 +52,7 @@ export function SmartImage({
 
   const original = upgradeSyndicatedImageUrl(src);
   const { src: safeSrc, proxied } = resolvePublicImageSrc(original, WIDTH_HINT[tone], Number(quality) || 90);
-  const fillClass = rest.fill ? "absolute inset-0 h-full w-full" : "";
+  const fillClass = rest.fill ? "absolute inset-0 h-full w-full object-cover" : "";
 
   if (mode === "raw") {
     return (
@@ -97,7 +97,7 @@ export function SmartImage({
       unoptimized={proxied}
       {...(!priority ? { loading: "lazy" as const } : {})}
       decoding="async"
-      className={cn("bg-paper-deep", className)}
+      className={cn("bg-paper-deep", rest.fill && "object-cover", className)}
       onError={() => setMode("raw")}
       {...rest}
     />

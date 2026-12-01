@@ -1,5 +1,6 @@
 import type { RawNewsItem, NewsProvider } from "@/lib/news/types";
-import { fetchManyRssFeeds } from "@/lib/news/rss";
+import { runScans } from "@/lib/news/scanners";
+import { SCAN_PROFILE } from "@/lib/news/scan-profile";
 import type { NewsApiConfig } from "@/lib/news/config";
 
 export class GuardianProvider implements NewsProvider {
@@ -57,7 +58,7 @@ export class RssNewsProvider implements NewsProvider {
   ) {}
 
   async fetchHealthNews(): Promise<RawNewsItem[]> {
-    return fetchManyRssFeeds(this.feeds, this.maxArticles);
+    return runScans(SCAN_PROFILE, this.feeds, this.maxArticles);
   }
 }
 
@@ -143,16 +144,16 @@ export function resolveNewsProvider(config: NewsApiConfig): {
   if (config.provider === "rss" || (config.provider === "guardian" && !config.guardianApiKey)) {
     return {
       provider: new RssNewsProvider(config.rssFeeds, config.maxArticles),
-      label: "Curated Markets RSS",
-      slug: "markets-rss",
+      label: "Markets multi-source desk",
+      slug: "markets-desk",
       credibility: 75,
     };
   }
   if (config.provider === "newsapi" && !config.newsApiKey) {
     return {
       provider: new RssNewsProvider(config.rssFeeds, config.maxArticles),
-      label: "Curated Markets RSS (NewsAPI key missing)",
-      slug: "markets-rss",
+      label: "Markets multi-source desk (NewsAPI key missing)",
+      slug: "markets-desk",
       credibility: 75,
     };
   }

@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }: Props) {
             <h2 className="font-[family-name:var(--font-display)] text-2xl mb-4">
               Articles ({results.articles.length})
             </h2>
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {results.articles.map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}

@@ -51,7 +51,7 @@ export default async function AdminArticlesPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
-        <div className="grid md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <label className="text-sm">
             Audience targeting
             <select name="audienceScope" defaultValue="GLOBAL" className="mt-1 w-full border border-line px-3 py-2">

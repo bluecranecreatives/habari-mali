@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { AutoLocate } from "@/components/geo/auto-locate";
 import { LocationPicker } from "@/components/geo/location-picker";
+import { MobileMenu } from "@/components/layout/mobile-menu";
+import { Button } from "@/components/ui/button";
 import { getReaderLocation, needsAutoLocate } from "@/lib/geo/location";
 import { SITE_DOMAIN } from "@/lib/brand";
 import { getReaderMembership } from "@/lib/billing/membership";
@@ -60,6 +62,13 @@ export async function SiteHeader() {
     seenLabels.add(key);
     return true;
   });
+  const visibleNav = nav.filter((item) => item.href !== "/blog" || hasBlog);
+  const menuItems = [
+    ...visibleNav,
+    { href: "/search", label: "Search" },
+    { href: "/plus", label: "Habari Mali Plus" },
+    { href: "/about", label: "About" },
+  ];
 
   return (
     <header className="border-b border-line bg-paper/90 backdrop-blur-sm sticky top-0 z-40">
@@ -92,20 +101,18 @@ export async function SiteHeader() {
               Plus
             </Link>
           )}
-          <Link href="/search" className="text-muted hover:text-ink">
+          <Link href="/search" className="hidden sm:block text-muted hover:text-ink">
             Search
           </Link>
-          <Link
-            href="/newsletter"
-            className="hidden sm:inline-flex bg-teal text-paper px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-teal-deep transition-colors"
-          >
-            Subscribe
-          </Link>
+          <Button asChild size="sm" className="hidden sm:inline-flex h-auto rounded-none bg-teal text-paper px-3 py-1.5 text-xs uppercase tracking-wider hover:bg-teal-deep">
+            <Link href="/newsletter">Subscribe</Link>
+          </Button>
+          <MobileMenu items={menuItems} label="Habari Mali" />
         </div>
       </div>
       <nav className="border-t border-line overflow-x-auto">
         <ul className="container-site flex gap-5 py-2 text-[0.78rem] uppercase tracking-[0.12em] font-[family-name:var(--font-body)] whitespace-nowrap">
-          {nav.filter((item) => item.href !== "/blog" || hasBlog).map((item) => (
+          {visibleNav.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="text-ink-soft hover:text-teal-deep">
                 {item.label}

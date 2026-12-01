@@ -9,6 +9,9 @@ import type { NewsProvider, RawNewsItem } from "@/lib/news/types";
 
 export type { NewsProvider, RawNewsItem };
 
+/** Keep the 4-call draft writer within a bounded AI budget per run. */
+const MAX_DRAFTS_PER_RUN = 8;
+
 export async function runIngestionPipeline() {
   const config = await getNewsApiConfig();
   if (!config.enabled) {
@@ -33,6 +36,7 @@ export async function runIngestionPipeline() {
   let imported = 0;
   let drafts = 0;
   let skippedThin = 0;
+  let skippedCap = 0;
 
   let source = await prisma.source.findUnique({ where: { slug: resolved.slug } });
   if (!source) {
@@ -151,6 +155,11 @@ export async function runIngestionPipeline() {
       continue;
     }
 
+    if (drafts >= MAX_DRAFTS_PER_RUN) {
+      skippedCap += 1;
+      continue;
+    }
+
     await createDraftFromSource({
       sourceArticleId: sourceArticle.id,
       authorId: author.id,
@@ -162,7 +171,7 @@ export async function runIngestionPipeline() {
     where: { name: "ingest" },
     data: {
       lastRunAt: new Date(),
-      lastStatus: `ok:provider=${config.provider},imported=${imported},drafts=${drafts}`,
+      lastStatus: `ok:provider=${config.provider},imported=${imported},drafts=${drafts},skippedThin=${skippedThin},skippedCap=${skippedCap}`,
     },
   });
 

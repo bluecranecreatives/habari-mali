@@ -31,7 +31,7 @@ export default async function AdEarningsPage() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {[
           ["Live ads", liveAds],
           ["Impressions (lifetime)", report.totals.impressions],
@@ -46,7 +46,7 @@ export default async function AdEarningsPage() {
         ))}
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="border border-line bg-paper p-4">
           <div className="text-xs uppercase tracking-wider text-muted">CPM-modeled revenue</div>
           <div className="text-3xl font-[family-name:var(--font-display)] mt-2">

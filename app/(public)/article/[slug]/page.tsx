@@ -178,7 +178,7 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         {article.featuredImageUrl && (
-          <div className="relative w-full aspect-[16/9] mb-8 mt-6 overflow-hidden bg-paper-deep">
+          <div className="relative w-full aspect-[16/9] mb-8 mt-6 overflow-hidden bg-paper-deep" data-parallax>
             <SmartImage
               src={article.featuredImageUrl}
               alt={article.featuredImageAlt || ""}
@@ -284,7 +284,7 @@ export default async function ArticlePage({ params }: Props) {
           <h2 className="font-[family-name:var(--font-display)] text-3xl border-b border-line pb-2 mb-6">
             Related
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {relatedCards.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}

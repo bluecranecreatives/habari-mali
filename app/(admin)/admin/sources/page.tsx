@@ -106,7 +106,7 @@ export default async function AdminSourcesPage({ searchParams }: Props) {
         </div>
       )}
 
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="border border-line bg-paper p-4">
           <div className="text-xs uppercase tracking-wider text-muted">In queue</div>
           <div className="text-3xl font-[family-name:var(--font-display)] mt-1">{queueCount}</div>
@@ -266,7 +266,7 @@ export default async function AdminSourcesPage({ searchParams }: Props) {
         </div>
       </section>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {sources.map((s) => (
           <div key={s.id} className="border border-line bg-paper p-4">
             <div className="font-medium">{s.name}</div>
