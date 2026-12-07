@@ -585,3 +585,27 @@ model DirectoryVerification {
   verifiedAt DateTime         @default(now())
   verifiedBy String?
 }
+
+/// Sales and reader enquiries captured by public forms.
+model Lead {
+  id          String   @id @default(uuid())
+  kind        String
+  name        String
+  email       String
+  phone       String?
+  company     String?
+  intent      String?
+  location    String?
+  budget      String?
+  message     String?
+  sourcePath  String?
+  sourceTitle String?
+  consent     Boolean  @default(false)
+  status      String   @default("NEW")
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([kind, createdAt])
+  @@index([status])
+}

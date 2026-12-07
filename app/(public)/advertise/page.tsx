@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatUsd } from "@/lib/ads/earnings";
+import { LeadForm } from "@/components/marketing/lead-form";
 
 export const metadata = { title: "Advertise" };
 
@@ -88,8 +89,12 @@ export default async function AdvertisePage() {
         ))}
       </section>
 
+      <section className="mt-10 border border-line bg-paper p-6">
+        <LeadForm kind="ADVERTISE" />
+      </section>
+
       <section className="mt-10 border border-line bg-ink text-paper p-6">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl">Book a placement</h2>
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">Prefer email?</h2>
         <p className="mt-2 text-sm text-paper/75">
           Email <a className="underline" href="mailto:advertise@habarimali.news">advertise@habarimali.news</a> with
           goals, markets, flight dates, and budget. Sponsored articles and category takeovers available on request.

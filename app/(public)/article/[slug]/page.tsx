@@ -10,6 +10,7 @@ import { ContinueOnSite } from "@/components/editorial/continue-reading";
 import { BookmarkButton } from "@/components/engagement/bookmark-button";
 import { ReadingProgress } from "@/components/engagement/reading-progress";
 import { FictionBanner, NextEpisodeCard } from "@/components/engagement/series-nav";
+import { LeadForm } from "@/components/marketing/lead-form";
 import { SmartImage } from "@/components/media/smart-image";
 import { getReaderMembership } from "@/lib/billing/membership";
 import { articleSchema, breadcrumbSchema, JsonLd } from "@/lib/seo/schema";
@@ -18,6 +19,15 @@ import { absoluteUrl } from "@/lib/utils";
 import Link from "next/link";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const BUSINESS_LEAD_CATEGORIES = new Set([
+  "business",
+  "finance",
+  "economy",
+  "markets",
+  "policy",
+  "investment",
+]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -241,6 +251,19 @@ export default async function ArticlePage({ params }: Props) {
             cliffhanger={article.cliffhanger}
             next={nextEpisode}
           />
+        )}
+
+        {!article.isFiction && BUSINESS_LEAD_CATEGORIES.has(article.category.slug) && (
+          <section className="my-10 border border-line bg-paper p-6">
+            <LeadForm
+              kind="BUSINESS"
+              compact
+              sourcePath={`/article/${article.slug}`}
+              sourceTitle={article.title}
+              heading="Need help with your business?"
+              intro="Advertising, services or a question for the money desk — tell us what you need."
+            />
+          </section>
         )}
 
         <AdSlot placement="IN_ARTICLE" className="my-8" />

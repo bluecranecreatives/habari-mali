@@ -14,6 +14,7 @@ const nav = [
   { href: "/admin/members", label: "Plus members" },
   { href: "/admin/newsletters", label: "Newsletters" },
   { href: "/admin/ads", label: "Ads" },
+  { href: "/admin/leads", label: "Leads" },
   { href: "/admin/ads/earnings", label: "Ad earnings" },
   { href: "/admin/ads/partners", label: "Ad partners" },
   { href: "/admin/analytics", label: "Analytics" },

@@ -200,6 +200,7 @@ export async function SiteFooter() {
             <li><Link href="/terms">Terms</Link></li>
             <li><Link href="/cookies">Cookies</Link></li>
             <li><Link href="/contact">Contact</Link></li>
+            <li><Link href="/business-enquiry">Business enquiry</Link></li>
             <li><Link href="/advertise">Advertise</Link></li>
           </ul>
         </div>
