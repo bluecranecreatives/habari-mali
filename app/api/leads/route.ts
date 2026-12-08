@@ -105,7 +105,7 @@ export async function POST(req: Request) {
       )
       .join("");
     await provider.send({
-      to: process.env.LEADS_EMAIL || "hello@habarimali.com",
+      to: process.env.LEADS_EMAIL || "habarimaliafrica@gmail.com",
       subject: `New ${lead.kind.toLowerCase()} enquiry — ${lead.name}`,
       html: `<h2 style="font-family:sans-serif">New enquiry</h2><table style="font-family:sans-serif;font-size:14px">${rows}</table>`,
     });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { formatUsd } from "@/lib/ads/earnings";
 import { LeadForm } from "@/components/marketing/lead-form";
+import { PlacementMap } from "@/components/marketing/placement-map";
 
 export const metadata = { title: "Advertise" };
 
@@ -63,6 +64,7 @@ export default async function AdvertisePage() {
         placements are clearly labeled. Rate cards below are starting points — ask for a custom
         package.
       </p>
+      <PlacementMap domain="habarimali.com" />
 
       <section className="mt-10 space-y-4">
         <h2 className="font-[family-name:var(--font-display)] text-3xl">Current opportunities</h2>
@@ -96,7 +98,7 @@ export default async function AdvertisePage() {
       <section className="mt-10 border border-line bg-ink text-paper p-6">
         <h2 className="font-[family-name:var(--font-display)] text-2xl">Prefer email?</h2>
         <p className="mt-2 text-sm text-paper/75">
-          Email <a className="underline" href="mailto:advertise@habarimali.news">advertise@habarimali.news</a> with
+          Email <a className="underline" href="mailto:habarimaliafrica@gmail.com">habarimaliafrica@gmail.com</a> with
           goals, markets, flight dates, and budget. Sponsored articles and category takeovers available on request.
         </p>
         <p className="mt-4 text-xs text-paper/55">
