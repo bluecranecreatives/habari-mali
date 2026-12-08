@@ -10,7 +10,7 @@ function BrowserFrame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden border border-line bg-paper">
+    <div className="flex h-full flex-col overflow-hidden border border-line bg-paper">
       <div className="flex items-center gap-1.5 border-b border-line bg-paper-deep/60 px-2 py-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
         <span className="h-1.5 w-1.5 rounded-full bg-line" />
@@ -19,7 +19,7 @@ function BrowserFrame({
           {domain}
         </span>
       </div>
-      {children}
+      <div className="min-h-0 flex-1">{children}</div>
     </div>
   );
 }
@@ -27,7 +27,7 @@ function BrowserFrame({
 function HomepageMock({ domain }: { domain: string }) {
   return (
     <BrowserFrame domain={domain}>
-      <div className="p-2.5">
+      <div className="flex h-full flex-col p-2.5">
         <div className="flex items-center justify-between">
           <div className="h-1.5 w-12 bg-ink/80" />
           <div className="flex gap-1">
@@ -40,11 +40,11 @@ function HomepageMock({ domain }: { domain: string }) {
           <div className="text-[0.45rem] uppercase tracking-[0.18em] text-accent">Advertisement</div>
           <div className="mt-0.5 text-[0.55rem] font-medium">Your brand · leaderboard</div>
         </div>
-        <div className="mt-2 grid grid-cols-[1.7fr_1fr] gap-2">
+        <div className="mt-2 grid flex-1 grid-cols-[1.7fr_1fr] gap-2">
           <div>
             <div className="h-2 w-full bg-ink/80" />
             <div className="mt-1 h-2 w-4/5 bg-ink/55" />
-            <div className="mt-2 aspect-[16/7] border border-line bg-paper-deep" />
+            <div className="mt-2 h-14 border border-line bg-paper-deep" />
             <div className="mt-1.5 h-1 w-full bg-line" />
             <div className="mt-1 h-1 w-3/4 bg-line" />
           </div>
@@ -65,11 +65,11 @@ function HomepageMock({ domain }: { domain: string }) {
 function ArticleMock({ domain }: { domain: string }) {
   return (
     <BrowserFrame domain={domain}>
-      <div className="p-2.5">
+      <div className="flex h-full flex-col p-2.5">
         <div className="h-1 w-10 bg-accent/70" />
         <div className="mt-1.5 h-2 w-full bg-ink/80" />
         <div className="mt-1 h-2 w-2/3 bg-ink/70" />
-        <div className="mt-2 aspect-[16/6] border border-line bg-paper-deep" />
+        <div className="mt-2 h-10 border border-line bg-paper-deep" />
         <div className="mt-2 space-y-1">
           <div className="h-1 w-full bg-line" />
           <div className="h-1 w-full bg-line" />
@@ -91,7 +91,7 @@ function ArticleMock({ domain }: { domain: string }) {
 function CategoryMock({ domain }: { domain: string }) {
   return (
     <BrowserFrame domain={domain}>
-      <div className="p-2.5">
+      <div className="flex h-full flex-col p-2.5">
         <div className="flex items-center justify-between border-b border-line pb-1.5">
           <div className="text-[0.55rem] font-medium uppercase tracking-wider">Category</div>
           <div className="h-1 w-8 bg-line" />
@@ -100,16 +100,17 @@ function CategoryMock({ domain }: { domain: string }) {
           <div className="text-[0.5rem] font-medium">Section takeover</div>
           <div className="text-[0.4rem] uppercase tracking-[0.16em] text-accent">Presented by your brand</div>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid flex-1 grid-cols-2 gap-2">
           <div className="border border-accent/60 bg-accent/10 p-1.5">
-            <div className="aspect-[16/8] border border-line bg-paper-deep" />
+            <div className="h-12 border border-line bg-paper-deep" />
             <div className="mt-1 h-1.5 w-full bg-ink/70" />
             <div className="mt-1 h-1 w-2/3 bg-line" />
           </div>
           <div>
-            <div className="aspect-[16/8] border border-line bg-paper-deep" />
+            <div className="h-12 border border-line bg-paper-deep" />
             <div className="mt-1 h-1 w-full bg-line" />
             <div className="mt-1 h-1 w-3/4 bg-line" />
+            <div className="mt-1 h-1 w-1/2 bg-line" />
           </div>
         </div>
       </div>
@@ -119,7 +120,7 @@ function CategoryMock({ domain }: { domain: string }) {
 
 function NewsletterMock() {
   return (
-    <div className="overflow-hidden border border-line bg-ink p-2.5 text-paper">
+    <div className="flex h-full flex-col overflow-hidden border border-line bg-ink p-2.5 text-paper">
       <div className="flex items-center justify-between border-b border-paper/15 pb-1.5">
         <div className="text-[0.5rem] uppercase tracking-[0.18em] text-paper/60">Daily briefing</div>
         <div className="text-[0.45rem] text-paper/40">06:30</div>
@@ -135,6 +136,11 @@ function NewsletterMock() {
       </div>
       <div className="mt-2 h-1.5 w-2/3 bg-paper/70" />
       <div className="mt-1 h-1 w-full bg-paper/25" />
+      <div className="mt-1 h-1 w-3/4 bg-paper/25" />
+      <div className="mt-auto flex items-center justify-between border-t border-paper/15 pt-1.5">
+        <div className="h-1 w-10 bg-paper/25" />
+        <div className="h-1 w-6 bg-accent/60" />
+      </div>
     </div>
   );
 }
@@ -189,7 +195,7 @@ export function PlacementMap({ domain }: PlacementMapProps) {
               <div className="eyebrow text-accent">{p.tag}</div>
               <div className="text-[0.55rem] uppercase tracking-[0.14em] text-muted">{p.rate}</div>
             </div>
-            <div className="mt-3">
+            <div className="mt-3 h-[210px]">
               {i === 0 ? (
                 <HomepageMock domain={domain} />
               ) : i === 1 ? (
